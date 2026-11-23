@@ -10,6 +10,7 @@ import '../../screens/tabs/specialities/specialities_vm.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
+import '../common/doctor_placeholder.dart';
 import '../discovery/doctor_card.dart';
 
 /// the "Choose Speciality" card: one selectable icon tile per main service.
@@ -35,6 +36,7 @@ class SpecialityPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
+      clipBehavior: Clip.antiAlias,
       padding: EdgeInsetsDirectional.fromSTEB(16.rw, 14.rh, 16.rw, 18.rh),
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -51,7 +53,6 @@ class SpecialityPicker extends StatelessWidget {
           SizedBox(height: 5.rh),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -91,10 +92,44 @@ class SpecialityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = service.imageUrl;
-    final fallback = Icon(
-      Icons.medical_services_outlined,
-      size: 28.rw,
-      color: AppColors.primary,
+    final name = service.names.display(language);
+    final labelStyle = AppTextStyles.tileLabel.copyWith(
+      color: AppColors.ink,
+      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+    );
+
+    // the cell is as wide as its label, which wraps at 84 (wider only when a
+    // single word needs it, so no word is cut mid-way), but never narrower
+    // than the 56 tile, like the Figma row. a wrapped label would otherwise
+    // keep the full wrap width and push the tiles far apart.
+    double measure(String text, double maxWidth) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: labelStyle),
+        textDirection: Directionality.of(context),
+        textAlign: TextAlign.center,
+        maxLines: 2,
+      )..layout(maxWidth: maxWidth);
+      return painter.computeLineMetrics().fold<double>(
+        0,
+        (w, line) => line.width > w ? line.width : w,
+      );
+    }
+
+    var wrapAt = 84.rw;
+    for (final word in name.split(RegExp(r'\s+'))) {
+      final w = measure(word, 160.rw);
+      if (w > wrapAt) wrapAt = w;
+    }
+    wrapAt = wrapAt.clamp(84.rw, 140.rw);
+    final cellWidth = (measure(name, wrapAt).ceilToDouble() + 2).clamp(
+      56.rw,
+      wrapAt + 2,
+    );
+
+    final fallback = SvgPicture.asset(
+      AppAssets.iconDental,
+      width: 26.rw,
+      height: 26.rw,
     );
 
     return Semantics(
@@ -103,70 +138,65 @@ class SpecialityTile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: 56.rw, maxWidth: 96.rw),
-          child: IntrinsicWidth(
-            child: Column(
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 56.rw,
-                      height: 56.rw,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.redSelected6
-                            : const Color(0x051D1D24),
-                        borderRadius: BorderRadius.circular(14.r),
-                        border: selected
-                            ? Border.all(color: AppColors.primary, width: 1.25)
-                            : null,
-                      ),
-                      child: (image == null || image.isEmpty)
-                          ? fallback
-                          : CachedNetworkImage(
-                              imageUrl: image,
-                              width: 30.rw,
-                              height: 30.rw,
-                              fit: BoxFit.contain,
-                              errorWidget: (_, __, ___) => fallback,
-                            ),
+        child: SizedBox(
+          width: cellWidth,
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 56.rw,
+                    height: 56.rw,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.redSelected6
+                          : const Color(0x051D1D24),
+                      borderRadius: BorderRadius.circular(14.r),
+                      border: selected
+                          ? Border.all(color: AppColors.primary, width: 1.25)
+                          : null,
                     ),
-                    if (selected)
-                      PositionedDirectional(
-                        top: -4.rh,
-                        end: -4.rw,
-                        child: Container(
-                          width: 16.rw,
-                          height: 16.rw,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
+                    child: (image == null || image.isEmpty)
+                        ? fallback
+                        : CachedNetworkImage(
+                            imageUrl: image,
+                            width: 30.rw,
+                            height: 30.rw,
+                            fit: BoxFit.contain,
+                            errorWidget: (_, __, ___) => fallback,
                           ),
-                          child: Icon(
-                            Icons.check,
-                            size: 11.rw,
-                            color: AppColors.white,
-                          ),
+                  ),
+                  if (selected)
+                    PositionedDirectional(
+                      top: -4.rh,
+                      end: -4.rw,
+                      child: Container(
+                        width: 16.rw,
+                        height: 16.rw,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.check,
+                          size: 11.rw,
+                          color: AppColors.white,
                         ),
                       ),
-                  ],
-                ),
-                SizedBox(height: 12.rh),
-                Text(
-                  service.names.display(language),
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.tileLabel.copyWith(
-                    color: AppColors.ink,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
+                    ),
+                ],
+              ),
+              SizedBox(height: 12.rh),
+              Text(
+                name,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: labelStyle,
+              ),
+            ],
           ),
         ),
       ),
@@ -201,6 +231,7 @@ class SpecialityServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
+      clipBehavior: Clip.antiAlias,
       padding: EdgeInsetsDirectional.only(top: 12.rh, bottom: 16.rh),
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -306,11 +337,7 @@ class _RailDoctorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = doctor.image;
     final branch = doctor.primaryBranch?.name;
-    final placeholder = Icon(
-      Icons.person_outline,
-      size: 56.rw,
-      color: AppColors.primary.withValues(alpha: 0.35),
-    );
+    const placeholder = DoctorPlaceholder();
 
     return Container(
       width: 220.rw,

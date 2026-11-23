@@ -120,6 +120,8 @@ abstract class  LocaleKeys {
   static const home_location_title = 'home.location_title';
   static const home_doctors_available = 'home.doctors_available';
   static const home = 'home';
+  static const doctors_video_consult = 'doctors.video_consult';
+  static const doctors_audio_consult = 'doctors.audio_consult';
   static const doctors_title = 'doctors.title';
   static const doctors_search_hint = 'doctors.search_hint';
   static const doctors_filter = 'doctors.filter';
@@ -215,6 +217,7 @@ abstract class  LocaleKeys {
   static const doctor_detail_experience_value = 'doctor_detail.experience_value';
   static const doctor_detail_book = 'doctor_detail.book';
   static const doctor_detail = 'doctor_detail';
+  static const branch_detail_position = 'branch_detail.position';
   static const branch_detail_title = 'branch_detail.title';
   static const branch_detail_services = 'branch_detail.services';
   static const branch_detail_specialities = 'branch_detail.specialities';
@@ -262,6 +265,8 @@ abstract class  LocaleKeys {
   static const booking_discount = 'booking.discount';
   static const booking_tax = 'booking.tax';
   static const booking = 'booking';
+  static const bookings_none_title = 'bookings.none_title';
+  static const bookings_none_subtitle = 'bookings.none_subtitle';
   static const bookings_title = 'bookings.title';
   static const bookings_all = 'bookings.all';
   static const bookings_upcoming = 'bookings.upcoming';

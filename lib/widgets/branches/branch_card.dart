@@ -23,7 +23,18 @@ class BranchCard extends StatelessWidget {
     required this.callLabel,
     required this.onTap,
     required this.onCall,
+    this.positionLabel,
+    this.onPrevious,
+    this.onNext,
   });
+
+  /// "Branch 2 of 2 · Riyadh" under the photo (the branch page only)
+  final String? positionLabel;
+
+  /// round arrows over the photo's edges to move to the previous or next
+  /// branch of the region (the branch page only)
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   final BranchDataModel branch;
   final String language;
@@ -48,15 +59,26 @@ class BranchCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Photo(branch: branch),
+            _Photo(branch: branch, onPrevious: onPrevious, onNext: onNext),
+            if ((positionLabel ?? '').isNotEmpty)
+              Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(8.rw, 8.rh, 8.rw, 0),
+                child: Text(
+                  positionLabel!,
+                  style: AppTextStyles.fieldError.copyWith(
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
+              ),
             Padding(
               padding: EdgeInsetsDirectional.fromSTEB(8.rw, 8.rh, 8.rw, 0),
               child: Text(
                 branch.names.display(language),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.listCardTitle
-                    .copyWith(color: AppColors.ink),
+                style: AppTextStyles.listCardTitle.copyWith(
+                  color: AppColors.ink,
+                ),
               ),
             ),
             Padding(
@@ -74,8 +96,9 @@ class BranchCard extends StatelessWidget {
                       address.isEmpty ? addressFallback : address,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.branchAddress
-                          .copyWith(color: AppColors.inkSecondary),
+                      style: AppTextStyles.branchAddress.copyWith(
+                        color: AppColors.inkSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -97,25 +120,18 @@ class BranchCard extends StatelessWidget {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({required this.branch});
+  const _Photo({required this.branch, this.onPrevious, this.onNext});
 
   final BranchDataModel branch;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
     final image = branch.image;
-    Widget placeholder() => const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFE9EA), Color(0xFFFFF7F7)],
-            ),
-          ),
-          child: Center(
-            child: Icon(Icons.apartment_outlined, color: AppColors.primary),
-          ),
-        );
+    // the branch illustration stands in until the branch has a photo
+    Widget placeholder() =>
+        SvgPicture.asset(AppAssets.imageBranchPlaceholder, fit: BoxFit.cover);
 
     return SizedBox(
       height: 119.rh,
@@ -142,6 +158,30 @@ class _Photo extends StatelessWidget {
                 top: 6.rh,
                 end: 6.rw,
                 child: _RatingPill(rating: branch.ratingAverage),
+              ),
+            if (onPrevious != null)
+              PositionedDirectional(
+                start: 6.rw,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: _ArrowButton(
+                    icon: Icons.chevron_left,
+                    onTap: onPrevious!,
+                  ),
+                ),
+              ),
+            if (onNext != null)
+              PositionedDirectional(
+                end: 6.rw,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: _ArrowButton(
+                    icon: Icons.chevron_right,
+                    onTap: onNext!,
+                  ),
+                ),
               ),
           ],
         ),
@@ -212,6 +252,38 @@ class _CallButton extends StatelessWidget {
               style: AppTextStyles.pillLabel.copyWith(color: AppColors.white),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// the round white arrow over the branch photo's edge
+class _ArrowButton extends StatelessWidget {
+  const _ArrowButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 30.rw,
+        height: 30.rw,
+        decoration: BoxDecoration(
+          color: AppColors.white.withValues(alpha: 0.92),
+          shape: BoxShape.circle,
+          boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 6)],
+        ),
+        child: Icon(
+          icon,
+          size: 20.rw,
+          color: AppColors.ink,
+          textDirection: Directionality.of(context),
+          // flips in right-to-left so "previous" stays on the leading side
         ),
       ),
     );

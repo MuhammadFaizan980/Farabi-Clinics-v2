@@ -7,13 +7,14 @@ import '../../data/models/discovery/detail_args_models.dart';
 import '../../data/models/discovery/discovery_models.dart';
 import '../../router/app_navigator.dart';
 import '../../router/app_routes.dart';
-import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
 import '../../utils/extensions/vm_init_extension.dart';
 import '../../widgets/common/app_state_views.dart';
 import '../../utils/launcher.dart';
+import '../../data/constants/app_assets.dart';
 import '../../widgets/branches/branch_card.dart';
+import '../../widgets/common/empty_illustration.dart';
 import '../../widgets/specialities/specialities_widgets.dart';
 import '../tabs/specialities/specialities_vm.dart' show ServiceWithDoctors;
 import '../../widgets/more/more_header.dart';
@@ -97,6 +98,17 @@ class _Content extends StatelessWidget {
           callLabel: LocaleKeys.branches_call.tr(),
           onTap: () {},
           onCall: () => dial(branch.phone ?? ''),
+          positionLabel: vm.canStep
+              ? LocaleKeys.branch_detail_position.tr(
+                  args: [
+                    '${vm.position}',
+                    '${vm.total}',
+                    branch.region?.names.display(language) ?? '',
+                  ],
+                )
+              : null,
+          onPrevious: vm.canStep ? () => vm.step(-1) : null,
+          onNext: vm.canStep ? () => vm.step(1) : null,
         ),
         if (branch.services.isNotEmpty) ...[
           SizedBox(height: 4.rh),
@@ -157,41 +169,19 @@ class _ServiceSection extends StatelessWidget {
   }
 }
 
+/// the "No Doctor Available!" state of a service with no doctors: the Figma
+/// icon and the title, nothing more
 class _NoDoctors extends StatelessWidget {
   const _NoDoctors();
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        children: [
-          Container(
-            width: 64.rw,
-            height: 64.rw,
-            decoration: const BoxDecoration(
-              color: AppColors.listBackground,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.person_off_outlined,
-              size: 30.rw,
-              color: AppColors.iconGrey,
-            ),
-          ),
-          SizedBox(height: 10.rh),
-          Text(
-            LocaleKeys.branches_no_doctor_title.tr(),
-            style: AppTextStyles.rowTitle.copyWith(color: AppColors.ink),
-          ),
-          SizedBox(height: 4.rh),
-          Text(
-            LocaleKeys.branches_no_doctor_body.tr(),
-            textAlign: TextAlign.center,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.inkSecondary,
-            ),
-          ),
-        ],
+      child: EmptyIllustration(
+        asset: AppAssets.iconNoDoctor,
+        circle: true,
+        size: 64,
+        title: LocaleKeys.branches_no_doctor_title.tr(),
       ),
     );
   }

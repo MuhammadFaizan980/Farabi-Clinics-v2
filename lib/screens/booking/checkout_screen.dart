@@ -9,9 +9,11 @@ import '../../data/constants/locale_keys.g.dart';
 import '../../data/models/booking/booking_models.dart';
 import '../../data/models/discovery/discovery_models.dart';
 import '../../utils/app_text_styles.dart';
+import '../../utils/bar_insets.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
 import '../../utils/extensions/vm_init_extension.dart';
+import '../../widgets/common/doctor_placeholder.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/app_error_banner.dart';
 import '../../widgets/common/app_state_views.dart';
@@ -231,11 +233,7 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = doctor.image;
-    final placeholder = Icon(
-      Icons.person_outline,
-      size: 28.rw,
-      color: AppColors.primary.withValues(alpha: 0.5),
-    );
+    final placeholder = DoctorPlaceholderAvatar(size: 56.rw);
 
     return Container(
       width: double.infinity,
@@ -824,7 +822,7 @@ class _PayBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final bottom = barBottomInset(context);
     final error = vm.payError;
 
     return Container(

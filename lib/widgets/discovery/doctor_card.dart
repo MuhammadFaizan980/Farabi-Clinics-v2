@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/constants/app_assets.dart';
 import '../../data/models/discovery/discovery_models.dart';
+import '../common/doctor_placeholder.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
@@ -119,28 +120,21 @@ class _PhotoPanel extends StatelessWidget {
                 ),
               ),
             ),
-            Center(
-              child: SizedBox(
-                width: 160.rw,
-                height: 119.rh,
-                child: (image == null || image.isEmpty)
-                    ? Icon(
-                        Icons.person_outline,
-                        size: 56.rw,
-                        color: AppColors.primary.withValues(alpha: 0.35),
-                      )
-                    : CachedNetworkImage(
-                        imageUrl: image,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.bottomCenter,
-                        errorWidget: (_, __, ___) => Icon(
-                          Icons.person_outline,
-                          size: 56.rw,
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                        ),
-                      ),
+            if (image == null || image.isEmpty)
+              const DoctorPlaceholder()
+            else
+              Center(
+                child: SizedBox(
+                  width: 160.rw,
+                  height: 119.rh,
+                  child: CachedNetworkImage(
+                    imageUrl: image,
+                    fit: BoxFit.contain,
+                    alignment: Alignment.bottomCenter,
+                    errorWidget: (_, __, ___) => const DoctorPlaceholder(),
+                  ),
+                ),
               ),
-            ),
             if (doctor.ratingCount > 0)
               PositionedDirectional(
                 top: 6.rh,

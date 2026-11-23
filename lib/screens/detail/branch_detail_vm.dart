@@ -6,9 +6,13 @@ import '../../repos/discovery/doctors_repo.dart';
 class BranchDetailVm extends AppBaseVm {
   BranchDetailVm(this._branchId);
 
-  final int _branchId;
+  int _branchId;
 
   BranchDataModel? _branch;
+
+  /// the branches of this branch's region, in the order the api lists them, so
+  /// the arrows on the page can step through them
+  List<BranchDataModel> _siblings = const [];
 
   /// each service section asks for its doctors only when it is first built, so
   /// a branch with 30 services does not fire 30 requests up front
@@ -30,6 +34,31 @@ class BranchDetailVm extends AppBaseVm {
     }
     _branch = response.data;
     notifyListeners();
+    await _loadSiblings();
+  }
+
+  Future<void> _loadSiblings() async {
+    final regionId = _branch?.region?.id;
+    if (regionId == null) {
+      _siblings = const [];
+      return;
+    }
+    if (_siblings.any((b) => b.id == _branchId)) return;
+
+    final response = await repo<BranchesRepo>().branches(regionId: regionId);
+    _siblings = response.success ? (response.data ?? const []) : const [];
+    notifyListeners();
+  }
+
+  /// moves to the previous (-1) or next (+1) branch of the region, wrapping
+  /// round at either end
+  Future<void> step(int delta) async {
+    if (_siblings.length < 2) return;
+    final current = _siblings.indexWhere((b) => b.id == _branchId);
+    if (current < 0) return;
+    final next = (current + delta) % _siblings.length;
+    _branchId = _siblings[(next + _siblings.length) % _siblings.length].id;
+    await load();
   }
 
   Future<void> refresh() => load();
@@ -47,4 +76,14 @@ class BranchDetailVm extends AppBaseVm {
   /// getters/setters below this line...
 
   BranchDataModel? get branch => _branch;
+
+  bool get canStep => _siblings.length > 1;
+
+  /// 1-based place of this branch among the region's branches
+  int get position {
+    final i = _siblings.indexWhere((b) => b.id == _branchId);
+    return i < 0 ? 1 : i + 1;
+  }
+
+  int get total => _siblings.length;
 }

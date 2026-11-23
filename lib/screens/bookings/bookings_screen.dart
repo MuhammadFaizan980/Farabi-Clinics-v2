@@ -12,6 +12,8 @@ import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
 import '../../utils/extensions/vm_init_extension.dart';
+import '../../widgets/common/doctor_placeholder.dart';
+import '../../widgets/common/empty_illustration.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/app_error_banner.dart';
 import '../../widgets/common/app_state_views.dart';
@@ -89,8 +91,14 @@ class BookingsScreen extends StatelessWidget {
                                   onRetry: vm.load,
                                 )
                               : vm.isEmpty
-                              ? AppEmptyView(
-                                  title: LocaleKeys.bookings_none.tr(),
+                              ? Center(
+                                  child: EmptyIllustration(
+                                    asset: AppAssets.iconNoAppointment,
+                                    size: 132,
+                                    title: LocaleKeys.bookings_none_title.tr(),
+                                    subtitle: LocaleKeys.bookings_none_subtitle
+                                        .tr(),
+                                  ),
                                 )
                               : RefreshIndicator(
                                   onRefresh: vm.refresh,
@@ -324,11 +332,7 @@ class _BookingCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: Color(0x3DCC1C1C),
                 ),
-                child: Icon(
-                  Icons.person_outline,
-                  size: 26.rw,
-                  color: AppColors.primary.withValues(alpha: 0.5),
-                ),
+                child: DoctorPlaceholderAvatar(size: 52.rw),
               ),
               SizedBox(width: 12.rw),
               Expanded(

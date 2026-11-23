@@ -58,12 +58,12 @@ class HomeExpertCard extends StatelessWidget {
           PositionedDirectional(
             start: 16.rw,
             top: 16.rh,
-            width: 215.rw,
+            width: 166.rw,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width: 183.rw,
+                  width: 166.rw,
                   child: Text(
                     title,
                     style: AppTextStyles.expertTitle
@@ -76,7 +76,7 @@ class HomeExpertCard extends StatelessWidget {
                   style: AppTextStyles.expertBody
                       .copyWith(color: Colors.black.withValues(alpha: 0.64)),
                 ),
-                SizedBox(height: 16.rh),
+                SizedBox(height: 10.rh),
                 GestureDetector(
                   onTap: onLinkTap,
                   behavior: HitTestBehavior.opaque,

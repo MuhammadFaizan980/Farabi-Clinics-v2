@@ -72,122 +72,132 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               )
-            : RefreshIndicator(
-                onRefresh: vm.refresh,
-                edgeOffset: MediaQuery.paddingOf(context).top,
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    header,
-                    if (vm.offers.isNotEmpty) ...[
-                      SizedBox(height: 12.rh),
-                      Padding(
-                        padding: EdgeInsetsDirectional.symmetric(
-                          horizontal: 20.rw,
-                        ),
-                        child: HomeBanner(
-                          offers: vm.offers,
-                          index: vm.bannerIndex,
-                          onIndexChanged: vm.setBannerIndex,
-                        ),
-                      ),
-                    ],
-                    if (vm.specialities.isNotEmpty) ...[
-                      SizedBox(height: 12.rh),
-                      HomeServiceGrid(
-                        title: LocaleKeys.home_book_by_service.tr(),
-                        services: vm.visibleSpecialities,
-                        language: language,
-                        expanded: vm.servicesExpanded,
-                        canExpand: vm.canExpandServices,
-                        onToggle: vm.toggleServicesExpanded,
-                        onServiceTap: (service) => AppNavigator.push(
-                          AppRoutes.serviceDetail,
-                          arguments: IdArgsModel(id: service.id),
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: 24.rh),
-                    HomeSectionTitle(text: LocaleKeys.home_virtual_title.tr()),
-                    SizedBox(height: 10.rh),
-                    HomeVirtualServices(
-                      items: [
-                        VirtualServiceItem(
-                          icon: AppAssets.iconVirtualVideo,
-                          label: LocaleKeys.home_video_consultation.tr(),
-                          onTap: () =>
-                              AppNavigator.push(AppRoutes.specialities),
-                        ),
-                        VirtualServiceItem(
-                          icon: AppAssets.iconVirtualAudio,
-                          label: LocaleKeys.home_audio_consultation.tr(),
-                          onTap: () =>
-                              AppNavigator.push(AppRoutes.specialities),
-                        ),
-                      ],
-                    ),
-                    if (vm.doctors.isNotEmpty) ...[
-                      SizedBox(height: 27.rh),
-                      HomeSectionTitle(
-                        text: LocaleKeys.home_available_doctors.tr(),
-                        actionLabel: LocaleKeys.home_view_all.tr(),
-                        onAction: () => onSelectTab(_doctorsTab),
-                      ),
-                      SizedBox(height: 15.rh),
-                      HomeDoctorsRail(
-                        doctors: vm.doctors,
-                        language: language,
-                        onDoctorTap: (doctor) => AppNavigator.push(
-                          AppRoutes.doctorDetail,
-                          arguments: IdArgsModel(id: doctor.id),
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: 26.rh),
-                    HomeExpertCard(
-                      title: LocaleKeys.home_expert_title.tr(),
-                      body: LocaleKeys.home_expert_body.tr(),
-                      linkLabel: LocaleKeys.home_expert_link.tr(),
-                      onLinkTap: () =>
-                          AppNavigator.push(AppRoutes.specialities),
-                    ),
-                    if (vm.regions.isNotEmpty) ...[
-                      SizedBox(height: 20.rh),
-                      HomeSectionTitle(
-                        text: LocaleKeys.home_location_title.tr(),
-                        inset: 24,
-                      ),
-                      SizedBox(height: 13.rh),
-                      HomeRegionsRail(
-                        items: [
-                          for (final region in vm.regionsByDoctors)
-                            HomeRegionItem(
-                              name: region.names.display(language),
-                              imageAsset: AppAssets.regionImage(
-                                region.names.nameEn,
-                              ),
-                              doctorsLabel: LocaleKeys.home_doctors_available
-                                  .tr(args: ['${vm.doctorsIn(region.id)}']),
-                              onTap: () {
-                                BranchesRegionRequest.regionId.value =
-                                    region.id;
-                                onSelectTab(_branchesTab);
-                              },
+            // the red header and the search bar stay pinned at the top while
+            // the rest of the page scrolls under them
+            : Column(
+                children: [
+                  header,
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: vm.refresh,
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          SizedBox(height: 12.rh),
+                          Padding(
+                            padding: EdgeInsetsDirectional.symmetric(
+                              horizontal: 20.rw,
                             ),
+                            child: HomeBanner(
+                              offers: vm.offers,
+                              index: vm.bannerIndex,
+                              onIndexChanged: vm.setBannerIndex,
+                            ),
+                          ),
+                          if (vm.specialities.isNotEmpty) ...[
+                            SizedBox(height: 12.rh),
+                            HomeServiceGrid(
+                              title: LocaleKeys.home_book_by_service.tr(),
+                              services: vm.visibleSpecialities,
+                              language: language,
+                              expanded: vm.servicesExpanded,
+                              canExpand: vm.canExpandServices,
+                              onToggle: vm.toggleServicesExpanded,
+                              onServiceTap: (service) => AppNavigator.push(
+                                AppRoutes.serviceDetail,
+                                arguments: IdArgsModel(id: service.id),
+                              ),
+                            ),
+                          ],
+                          SizedBox(height: 24.rh),
+                          HomeSectionTitle(
+                            text: LocaleKeys.home_virtual_title.tr(),
+                          ),
+                          SizedBox(height: 10.rh),
+                          HomeVirtualServices(
+                            items: [
+                              VirtualServiceItem(
+                                icon: AppAssets.iconVirtualVideo,
+                                label: LocaleKeys.home_video_consultation.tr(),
+                                onTap: () =>
+                                    AppNavigator.push(AppRoutes.specialities),
+                              ),
+                              VirtualServiceItem(
+                                icon: AppAssets.iconVirtualAudio,
+                                label: LocaleKeys.home_audio_consultation.tr(),
+                                onTap: () =>
+                                    AppNavigator.push(AppRoutes.specialities),
+                              ),
+                            ],
+                          ),
+                          if (vm.doctors.isNotEmpty) ...[
+                            SizedBox(height: 27.rh),
+                            HomeSectionTitle(
+                              text: LocaleKeys.home_available_doctors.tr(),
+                              actionLabel: LocaleKeys.home_view_all.tr(),
+                              onAction: () => onSelectTab(_doctorsTab),
+                            ),
+                            SizedBox(height: 15.rh),
+                            HomeDoctorsRail(
+                              doctors: vm.doctors,
+                              language: language,
+                              onDoctorTap: (doctor) => AppNavigator.push(
+                                AppRoutes.doctorDetail,
+                                arguments: IdArgsModel(id: doctor.id),
+                              ),
+                            ),
+                          ],
+                          SizedBox(height: 16.rh),
+                          HomeExpertCard(
+                            title: LocaleKeys.home_expert_title.tr(),
+                            body: LocaleKeys.home_expert_body.tr(),
+                            linkLabel: LocaleKeys.home_expert_link.tr(),
+                            onLinkTap: () =>
+                                AppNavigator.push(AppRoutes.specialities),
+                          ),
+                          if (vm.regions.isNotEmpty) ...[
+                            SizedBox(height: 20.rh),
+                            HomeSectionTitle(
+                              text: LocaleKeys.home_location_title.tr(),
+                              inset: 24,
+                            ),
+                            SizedBox(height: 13.rh),
+                            HomeRegionsRail(
+                              items: [
+                                for (final region in vm.regionsByDoctors)
+                                  HomeRegionItem(
+                                    name: region.names.display(language),
+                                    imageAsset: AppAssets.regionImage(
+                                      region.names.nameEn,
+                                    ),
+                                    doctorsLabel: LocaleKeys
+                                        .home_doctors_available
+                                        .tr(
+                                          args: ['${vm.doctorsIn(region.id)}'],
+                                        ),
+                                    onTap: () {
+                                      BranchesRegionRequest.regionId.value =
+                                          region.id;
+                                      onSelectTab(_branchesTab);
+                                    },
+                                  ),
+                              ],
+                            ),
+                          ],
+                          SizedBox(height: 32.rh),
+                          Center(
+                            child: SvgPicture.asset(
+                              AppAssets.logoCbahi,
+                              width: 208.rw,
+                              height: 65.rh,
+                            ),
+                          ),
+                          SizedBox(height: 32.rh),
                         ],
                       ),
-                    ],
-                    SizedBox(height: 32.rh),
-                    Center(
-                      child: SvgPicture.asset(
-                        AppAssets.logoCbahi,
-                        width: 208.rw,
-                        height: 65.rh,
-                      ),
                     ),
-                    SizedBox(height: 32.rh),
-                  ],
-                ),
+                  ),
+                ],
               );
 
         return Scaffold(

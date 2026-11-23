@@ -140,6 +140,8 @@ class CodegenLoader extends AssetLoader{
     "doctors_available": "{} طبيب متاح"
   },
   "doctors": {
+    "video_consult": "استشارة فيديو",
+    "audio_consult": "استشارة صوتية",
     "title": "الأطباء",
     "search_hint": "ابحث باسم الطبيب",
     "filter": "تصفية",
@@ -242,6 +244,7 @@ class CodegenLoader extends AssetLoader{
     "book": "احجز"
   },
   "branch_detail": {
+    "position": "الفرع {} من {} · {}",
     "title": "الفرع",
     "services": "الخدمات",
     "specialities": "التخصصات",
@@ -292,6 +295,8 @@ class CodegenLoader extends AssetLoader{
     "tax": "الضريبة"
   },
   "bookings": {
+    "none_title": "لا توجد مواعيد!",
+    "none_subtitle": "ليس لديك أي موعد مخصص لملفك الشخصي حالياً.",
     "title": "مواعيدي",
     "all": "الكل",
     "upcoming": "القادمة",
@@ -691,6 +696,8 @@ static const Map<String,dynamic> _en_US = {
     "doctors_available": "{} Doctors Available"
   },
   "doctors": {
+    "video_consult": "Video Consult",
+    "audio_consult": "Audio Consult",
     "title": "Doctors",
     "search_hint": "Search by doctor name",
     "filter": "Filter",
@@ -793,6 +800,7 @@ static const Map<String,dynamic> _en_US = {
     "book": "Book"
   },
   "branch_detail": {
+    "position": "Branch {} of {} · {}",
     "title": "Branch",
     "services": "Services",
     "specialities": "Specialities",
@@ -843,6 +851,8 @@ static const Map<String,dynamic> _en_US = {
     "tax": "Tax"
   },
   "bookings": {
+    "none_title": "No Appointment Found!",
+    "none_subtitle": "You currently don't have any appointment allocated to your profile.",
     "title": "My Appointments",
     "all": "All",
     "upcoming": "Upcoming",

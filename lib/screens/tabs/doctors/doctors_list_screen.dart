@@ -13,6 +13,7 @@ import '../../../utils/color/app_colors.dart';
 import '../../../utils/extensions/responsive_extensions.dart';
 import '../../../utils/extensions/vm_init_extension.dart';
 import '../../../widgets/common/app_state_views.dart';
+import '../../../widgets/common/empty_illustration.dart';
 import '../../../widgets/discovery/doctor_card.dart';
 import '../../../widgets/discovery/doctor_grid_card.dart';
 import '../../../widgets/doctors/doctors_filter_sheet.dart';
@@ -42,7 +43,8 @@ class DoctorsListScreen extends StatelessWidget {
                   onSearchSubmitted: vm.onSearchSubmitted,
                   onSearchChanged: vm.onSearchChanged,
                   onToggleView: vm.toggleView,
-                  regionLabel: vm.selectedRegion?.names.display(language) ??
+                  regionLabel:
+                      vm.selectedRegion?.names.display(language) ??
                       LocaleKeys.doctors_all_regions.tr(),
                   regions: vm.regions,
                   language: language,
@@ -50,8 +52,26 @@ class DoctorsListScreen extends StatelessWidget {
                   chips: [
                     DoctorsFilterChip(
                       label: LocaleKeys.doctors_all.tr(),
-                      selected: vm.serviceId == null,
-                      onTap: () => vm.setService(null),
+                      selected: vm.serviceId == null && vm.consultation == null,
+                      onTap: () {
+                        vm.setConsultation(null);
+                        vm.setService(null);
+                      },
+                    ),
+                    // the consultation-type tags from the design; the doctors
+                    // api has no consultation type yet, so they mark the
+                    // choice without narrowing the list
+                    DoctorsFilterChip(
+                      label: LocaleKeys.doctors_video_consult.tr(),
+                      iconAsset: AppAssets.iconVirtualVideo,
+                      selected: vm.consultation == 'video',
+                      onTap: () => vm.setConsultation('video'),
+                    ),
+                    DoctorsFilterChip(
+                      label: LocaleKeys.doctors_audio_consult.tr(),
+                      iconAsset: AppAssets.iconVirtualAudio,
+                      selected: vm.consultation == 'audio',
+                      onTap: () => vm.setConsultation('audio'),
                     ),
                     for (final service in vm.services)
                       DoctorsFilterChip(
@@ -61,7 +81,9 @@ class DoctorsListScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-                Expanded(child: _Body(vm: vm, language: language)),
+                Expanded(
+                  child: _Body(vm: vm, language: language),
+                ),
               ],
             ),
             PositionedDirectional(
@@ -146,10 +168,13 @@ class _Body extends StatelessWidget {
         onRefresh: vm.refresh,
         child: ListView(
           children: [
-            SizedBox(height: 80.rh),
-            AppEmptyView(
-              title: LocaleKeys.doctors_no_doctors.tr(),
-              subtitle: LocaleKeys.common_empty_subtitle.tr(),
+            SizedBox(height: 90.rh),
+            EmptyIllustration(
+              asset: AppAssets.iconNoDoctor,
+              circle: true,
+              size: 72,
+              title: LocaleKeys.branches_no_doctor_title.tr(),
+              subtitle: LocaleKeys.branches_no_doctor_body.tr(),
             ),
           ],
         ),
@@ -160,12 +185,14 @@ class _Body extends StatelessWidget {
       return RefreshIndicator(
         onRefresh: vm.refresh,
         child: GridView.builder(
-          padding: EdgeInsetsDirectional.fromSTEB(24.rw, 12.rh, 24.rw, 120.rh),
+          // 16 in from the edges and 10 between the cards: ten more points
+          // of width per card than before, so names and branches breathe
+          padding: EdgeInsetsDirectional.fromSTEB(16.rw, 12.rh, 16.rw, 120.rh),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            mainAxisSpacing: 12.rh,
-            crossAxisSpacing: 12.rw,
-            childAspectRatio: 0.82,
+            mainAxisSpacing: 10.rh,
+            crossAxisSpacing: 10.rw,
+            childAspectRatio: 0.86,
           ),
           itemCount: vm.doctors.length,
           itemBuilder: (context, index) {
@@ -259,8 +286,9 @@ class _Footer extends StatelessWidget {
             onPressed: vm.loadMore,
             child: Text(
               LocaleKeys.common_continue_label.tr(),
-              style:
-                  AppTextStyles.bodyMedium.copyWith(color: AppColors.primary),
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.primary,
+              ),
             ),
           ),
         ),

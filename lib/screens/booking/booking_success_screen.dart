@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../widgets/common/doctor_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -172,11 +173,7 @@ class _SummaryCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: Color(0x3DCC1C1C),
                 ),
-                child: Icon(
-                  Icons.person_outline,
-                  size: 26.rw,
-                  color: AppColors.primary.withValues(alpha: 0.5),
-                ),
+                child: DoctorPlaceholderAvatar(size: 52.rw),
               ),
               SizedBox(width: 12.rw),
               Expanded(

@@ -124,6 +124,8 @@
     "doctors_available": "{} طبيب متاح"
   },
   "doctors": {
+    "video_consult": "استشارة فيديو",
+    "audio_consult": "استشارة صوتية",
     "title": "الأطباء",
     "search_hint": "ابحث باسم الطبيب",
     "filter": "تصفية",
@@ -226,6 +228,7 @@
     "book": "احجز"
   },
   "branch_detail": {
+    "position": "الفرع {} من {} · {}",
     "title": "الفرع",
     "services": "الخدمات",
     "specialities": "التخصصات",
@@ -276,6 +279,8 @@
     "tax": "الضريبة"
   },
   "bookings": {
+    "none_title": "لا توجد مواعيد!",
+    "none_subtitle": "ليس لديك أي موعد مخصص لملفك الشخصي حالياً.",
     "title": "مواعيدي",
     "all": "الكل",
     "upcoming": "القادمة",

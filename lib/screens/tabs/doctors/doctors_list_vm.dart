@@ -17,6 +17,10 @@ class DoctorsListVm extends AppBaseVm {
 
   int? _regionId;
   int? _serviceId;
+
+  /// 'video' / 'audio' / null: the consultation tags of the filter row. the
+  /// api has no such filter yet, so this only records the chosen tag.
+  String? _consultation;
   String? _gender;
   Set<int> _ratings = const {};
   bool _gridView = false;
@@ -94,17 +98,23 @@ class DoctorsListVm extends AppBaseVm {
   }
 
   Future<dynamic> _fetch(int page) => repo<DoctorsRepo>().doctors(
-        page: page,
-        regionId: _regionId,
-        serviceId: _serviceId,
-        search: _searchController.text.trim(),
-        gender: _gender,
-        ratings: _ratings.toList()..sort(),
-      );
+    page: page,
+    regionId: _regionId,
+    serviceId: _serviceId,
+    search: _searchController.text.trim(),
+    gender: _gender,
+    ratings: _ratings.toList()..sort(),
+  );
 
   void setRegion(int? regionId) {
     _regionId = regionId;
     load();
+  }
+
+  void setConsultation(String? value) {
+    if (value == _consultation) return;
+    _consultation = value;
+    notifyListeners();
   }
 
   void setService(int? serviceId) {
@@ -172,6 +182,7 @@ class DoctorsListVm extends AppBaseVm {
   List<ServiceDataModel> get services => _services;
   int? get regionId => _regionId;
   int? get serviceId => _serviceId;
+  String? get consultation => _consultation;
   String? get gender => _gender;
   Set<int> get ratings => _ratings;
   bool get gridView => _gridView;

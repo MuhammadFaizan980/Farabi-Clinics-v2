@@ -33,6 +33,15 @@ class AppAssets {
   static const String iconUserPinRed = '$_svg/icons/user_pin_red.svg';
   static const String iconUserPinDark = '$_svg/icons/user_pin_dark.svg';
 
+  // QA pass: Figma illustrations and the Dental icon
+  static const String iconDental = '$_svg/icons/dental.svg';
+  static const String iconNoAppointment = '$_svg/icons/no_appointment.svg';
+  static const String iconNoDoctor = '$_svg/icons/no_doctor.svg';
+  static const String imageBranchPlaceholder =
+      '$_svg/icons/branch_placeholder.svg';
+  static const String imageDoctorPlaceholder = '$_img/doctor_placeholder.jpg';
+  static const String imageHomeBanner = '$_img/home_banner.jpg';
+
   // more
   static const String _more = '$_svg/icons/more';
   static const String moreVerified = '$_more/verified_badge.svg';
