@@ -67,8 +67,9 @@ class AppThemeColors {
     error: AppColors.error,
     success: AppColors.success,
     warning: AppColors.warning,
-    shimmerBase: Color(0xFF2C2C2E),
-    shimmerHighlight: Color(0xFF3A3A3C),
+    // skeleton loaders are silver in every theme, never dark
+    shimmerBase: AppColors.gray200,
+    shimmerHighlight: AppColors.gray100,
   );
 
   static AppThemeColors of(BuildContext context) =>
