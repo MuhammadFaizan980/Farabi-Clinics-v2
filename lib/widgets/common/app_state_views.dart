@@ -3,6 +3,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../data/constants/app_border_radius.dart';
 import '../../utils/app_text_styles.dart';
+import '../../utils/color/app_colors.dart';
 import '../../utils/color/app_theme_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
 import 'app_button.dart';
@@ -16,10 +17,11 @@ class AppShimmerList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppThemeColors.of(context);
+    // always silver: the skeleton must look the same on a device in dark
+    // mode, so it does not follow the theme
     return Shimmer.fromColors(
-      baseColor: colors.shimmerBase,
-      highlightColor: colors.shimmerHighlight,
+      baseColor: AppColors.gray200,
+      highlightColor: AppColors.gray100,
       child: ListView.separated(
         padding: EdgeInsetsDirectional.symmetric(
           horizontal: 20.rw,
@@ -31,7 +33,7 @@ class AppShimmerList extends StatelessWidget {
         itemBuilder: (_, __) => Container(
           height: itemHeight ?? 92.rh,
           decoration: BoxDecoration(
-            color: colors.shimmerBase,
+            color: AppColors.gray200,
             borderRadius: AppBorderRadius.md,
           ),
         ),

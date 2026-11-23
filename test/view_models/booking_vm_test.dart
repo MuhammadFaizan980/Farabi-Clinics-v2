@@ -90,8 +90,10 @@ class _FakeSlotsRepo extends SlotsRepo {
               : [
                   SlotDataModel(
                     slot: 3,
-                    startTime: '23:00',
-                    endTime: '23:30',
+                    // late enough that "today's past slots are hidden" does
+                    // not drop it whenever the suite runs in the evening
+                    startTime: '23:59',
+                    endTime: '23:59',
                     isBookable: true,
                   )
                 ],
