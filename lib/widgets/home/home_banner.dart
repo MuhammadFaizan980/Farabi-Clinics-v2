@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/constants/app_assets.dart';
 import '../../data/models/support/support_models.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
 
 /// offers carousel: 373 x 169, radius 16, with the pagination dots sitting 16
-/// above the bottom edge (active dot 13, inactive 6). the images are the
-/// offers' own, so this renders nothing until the api returns offers.
+/// above the bottom edge (active dot 13, inactive 6). the slides are the
+/// offers' own images; while the api has no offers it shows the Figma banner,
+/// three slides of it, as the site does with its local banner.
 class HomeBanner extends StatefulWidget {
   const HomeBanner({
     super.key,
@@ -18,6 +20,7 @@ class HomeBanner extends StatefulWidget {
     required this.onIndexChanged,
   });
 
+  /// empty means "no offers yet": the static Figma banner is shown instead
   final List<OfferDataModel> offers;
   final int index;
   final ValueChanged<int> onIndexChanged;
@@ -36,10 +39,13 @@ class _HomeBannerState extends State<HomeBanner> {
     // advances on its own like the site's carousel, and pauses never: a manual
     // swipe simply continues from the page it landed on
     _timer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!_controller.hasClients || widget.offers.length < 2) return;
+      final slides = widget.offers.isEmpty
+          ? _staticSlides
+          : widget.offers.length;
+      if (!_controller.hasClients || slides < 2) return;
       final next = (_controller.page?.round() ?? 0) + 1;
       _controller.animateToPage(
-        next % widget.offers.length,
+        next % slides,
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeInOut,
       );
@@ -53,11 +59,15 @@ class _HomeBannerState extends State<HomeBanner> {
     super.dispose();
   }
 
+  static const int _staticSlides = 3;
+
   @override
   Widget build(BuildContext context) {
     final offers = widget.offers;
     final index = widget.index;
     final onIndexChanged = widget.onIndexChanged;
+    final useStatic = offers.isEmpty;
+    final count = useStatic ? _staticSlides : offers.length;
     return SizedBox(
       height: 169.rh,
       child: ClipRRect(
@@ -67,9 +77,15 @@ class _HomeBannerState extends State<HomeBanner> {
           children: [
             PageView.builder(
               controller: _controller,
-              itemCount: offers.length,
+              itemCount: count,
               onPageChanged: onIndexChanged,
               itemBuilder: (context, i) {
+                if (useStatic) {
+                  return Image.asset(
+                    AppAssets.imageHomeBanner,
+                    fit: BoxFit.cover,
+                  );
+                }
                 final image = offers[i].image;
                 if (image == null || image.isEmpty) {
                   return const ColoredBox(color: AppColors.primary);
@@ -82,7 +98,7 @@ class _HomeBannerState extends State<HomeBanner> {
                 );
               },
             ),
-            if (offers.length > 1)
+            if (count > 1)
               Positioned(
                 left: 0,
                 right: 0,
@@ -90,10 +106,11 @@ class _HomeBannerState extends State<HomeBanner> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 0; i < offers.length; i++)
+                    for (var i = 0; i < count; i++)
                       Padding(
-                        padding:
-                            EdgeInsetsDirectional.symmetric(horizontal: 3.rw),
+                        padding: EdgeInsetsDirectional.symmetric(
+                          horizontal: 3.rw,
+                        ),
                         child: _Dot(active: i == index),
                       ),
                   ],
@@ -119,7 +136,9 @@ class _Dot extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: active ? AppColors.white : AppColors.white.withValues(alpha: 0.5),
+        color: active
+            ? AppColors.white
+            : AppColors.white.withValues(alpha: 0.5),
         boxShadow: active
             ? [
                 BoxShadow(

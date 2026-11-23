@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../common/doctor_placeholder.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models/discovery/discovery_models.dart';
@@ -25,11 +26,7 @@ class DoctorProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = doctor.image;
     final qualification = (doctor.qualification ?? '').trim();
-    final placeholder = Icon(
-      Icons.person_outline,
-      size: 34.rw,
-      color: AppColors.primary.withValues(alpha: 0.5),
-    );
+    final placeholder = DoctorPlaceholderAvatar(size: 67.rw);
 
     // 382 wide, 16 inset: a 67 avatar 12 from the top, the rating chip 12 from
     // the top right, then name (16 / 20 bold) and qualification (16 / 18 600)

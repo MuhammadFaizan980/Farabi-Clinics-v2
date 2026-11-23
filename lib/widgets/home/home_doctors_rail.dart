@@ -7,6 +7,7 @@ import '../../data/models/discovery/discovery_models.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
+import '../common/doctor_placeholder.dart';
 
 /// "Available Doctors": 220 x 292 cards (radius 20, 1px border). photo area on
 /// top, then name (17 / 26), branch line with the pin (15 / 26) and a row of
@@ -25,18 +26,24 @@ class HomeDoctorsRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 292.rh,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsetsDirectional.symmetric(horizontal: 20.rw),
-        itemCount: doctors.length,
-        separatorBuilder: (_, __) => SizedBox(width: 12.rw),
-        itemBuilder: (context, index) => HomeDoctorCard(
-          doctor: doctors[index],
-          language: language,
-          onTap: () => onDoctorTap(doctors[index]),
-        ),
+    // the rail is as tall as its tallest card and no taller, and each card is
+    // only as tall as its own content: a doctor with no specialities has no
+    // chips row, so it ends right under the branch line with no blank strip
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsetsDirectional.symmetric(horizontal: 20.rw),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < doctors.length; i++) ...[
+            if (i > 0) SizedBox(width: 12.rw),
+            HomeDoctorCard(
+              doctor: doctors[i],
+              language: language,
+              onTap: () => onDoctorTap(doctors[i]),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -73,6 +80,7 @@ class HomeDoctorCard extends StatelessWidget {
           border: Border.all(color: AppColors.cardBorder, width: 1),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
@@ -122,8 +130,9 @@ class HomeDoctorCard extends StatelessWidget {
                     doctor.names.display(language),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        AppTextStyles.cardTitle.copyWith(color: AppColors.ink),
+                    style: AppTextStyles.cardTitle.copyWith(
+                      color: AppColors.ink,
+                    ),
                   ),
                   if (branch != null)
                     Row(
@@ -139,8 +148,9 @@ class HomeDoctorCard extends StatelessWidget {
                             branch,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.cardSubtitle
-                                .copyWith(color: AppColors.inkSecondary),
+                            style: AppTextStyles.cardSubtitle.copyWith(
+                              color: AppColors.inkSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -148,6 +158,7 @@ class HomeDoctorCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (specialities.isEmpty) SizedBox(height: 12.rh),
             if (specialities.isNotEmpty) ...[
               SizedBox(height: 11.rh),
               SizedBox(
@@ -160,6 +171,7 @@ class HomeDoctorCard extends StatelessWidget {
                   itemBuilder: (context, i) => _Chip(label: specialities[i]),
                 ),
               ),
+              SizedBox(height: 12.rh),
             ],
           ],
         ),
@@ -172,15 +184,7 @@ class _PhotoPlaceholder extends StatelessWidget {
   const _PhotoPlaceholder();
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Icon(
-        Icons.person_outline,
-        size: 64.rw,
-        color: AppColors.primary.withValues(alpha: 0.35),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const DoctorPlaceholder();
 }
 
 class _RatingBadge extends StatelessWidget {

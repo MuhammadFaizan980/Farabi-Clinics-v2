@@ -246,31 +246,36 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // left-aligned: the icon and number on one line, the label under them
     return Expanded(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SvgPicture.asset(iconAsset, width: 18.rw, height: 18.rw),
-              SizedBox(width: 6.rw),
-              Text(
-                value,
-                style: AppTextStyles.statNumber.copyWith(
-                  color: AppColors.ink,
-                  fontSize: 18.rf,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: 14.rw),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(iconAsset, width: 18.rw, height: 18.rw),
+                SizedBox(width: 6.rw),
+                Text(
+                  value,
+                  style: AppTextStyles.statNumber.copyWith(
+                    color: AppColors.ink,
+                    fontSize: 18.rf,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Text(
-            label,
-            style: AppTextStyles.statLabel.copyWith(
-              color: AppColors.inkSecondary,
-              fontWeight: FontWeight.w400,
+              ],
             ),
-          ),
-        ],
+            Text(
+              label,
+              style: AppTextStyles.statLabel.copyWith(
+                color: AppColors.inkSecondary,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

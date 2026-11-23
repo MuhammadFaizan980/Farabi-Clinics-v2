@@ -15,11 +15,15 @@ class DoctorsFilterChip {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.iconAsset,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// small leading icon (the consultation tags)
+  final String? iconAsset;
 }
 
 /// fixed top block of the doctors frame. a white panel (radius 16, 170 below
@@ -282,12 +286,21 @@ class _FilterChipView extends StatelessWidget {
             width: 1,
           ),
         ),
-        child: Text(
-          chip.label,
-          maxLines: 1,
-          style: AppTextStyles.filterChip.copyWith(
-            color: selected ? AppColors.chipInk : Colors.black,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (chip.iconAsset != null) ...[
+              SvgPicture.asset(chip.iconAsset!, width: 18.rw, height: 18.rw),
+              SizedBox(width: 6.rw),
+            ],
+            Text(
+              chip.label,
+              maxLines: 1,
+              style: AppTextStyles.filterChip.copyWith(
+                color: selected ? AppColors.chipInk : Colors.black,
+              ),
+            ),
+          ],
         ),
       ),
     );

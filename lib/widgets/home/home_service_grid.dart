@@ -64,8 +64,9 @@ class HomeServiceGrid extends StatelessWidget {
                   padding: EdgeInsetsDirectional.only(start: 2.rw),
                   child: Text(
                     title,
-                    style: AppTextStyles.sectionTitle
-                        .copyWith(color: AppColors.ink),
+                    style: AppTextStyles.sectionTitle.copyWith(
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
                 SizedBox(height: 14.rh),
@@ -169,21 +170,13 @@ class _ServiceTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(13.8.r),
             ),
             child: (image == null || image.isEmpty)
-                ? Icon(
-                    Icons.medical_services_outlined,
-                    size: 24.rw,
-                    color: AppColors.primary,
-                  )
+                ? const _ToothIcon()
                 : CachedNetworkImage(
                     imageUrl: image,
                     width: 24.rw,
                     height: 24.rw,
                     fit: BoxFit.contain,
-                    errorWidget: (_, __, ___) => Icon(
-                      Icons.medical_services_outlined,
-                      size: 24.rw,
-                      color: AppColors.primary,
-                    ),
+                    errorWidget: (_, __, ___) => const _ToothIcon(),
                   ),
           ),
           SizedBox(height: 12.rh),
@@ -200,5 +193,15 @@ class _ServiceTile extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// the Figma Dental icon, shown when a speciality has no icon of its own
+class _ToothIcon extends StatelessWidget {
+  const _ToothIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return SvgPicture.asset(AppAssets.iconDental, width: 26.rw, height: 26.rw);
   }
 }

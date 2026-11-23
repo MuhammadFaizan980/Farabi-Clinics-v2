@@ -124,6 +124,8 @@
     "doctors_available": "{} Doctors Available"
   },
   "doctors": {
+    "video_consult": "Video Consult",
+    "audio_consult": "Audio Consult",
     "title": "Doctors",
     "search_hint": "Search by doctor name",
     "filter": "Filter",
@@ -226,6 +228,7 @@
     "book": "Book"
   },
   "branch_detail": {
+    "position": "Branch {} of {} · {}",
     "title": "Branch",
     "services": "Services",
     "specialities": "Specialities",
@@ -276,6 +279,8 @@
     "tax": "Tax"
   },
   "bookings": {
+    "none_title": "No Appointment Found!",
+    "none_subtitle": "You currently don't have any appointment allocated to your profile.",
     "title": "My Appointments",
     "all": "All",
     "upcoming": "Upcoming",

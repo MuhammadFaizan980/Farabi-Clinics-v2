@@ -115,8 +115,7 @@ class _OptionCard extends StatelessWidget {
           constraints: width == null
               ? BoxConstraints(minWidth: 148.rw, maxWidth: 248.rw)
               : null,
-          height: 116.rh,
-          padding: EdgeInsetsDirectional.fromSTEB(16.rw, 12.rh, 16.rw, 0),
+          padding: EdgeInsetsDirectional.fromSTEB(16.rw, 12.rh, 16.rw, 12.rh),
           decoration: BoxDecoration(
             color: selected ? const Color(0x0ACC1C1C) : AppColors.white,
             borderRadius: BorderRadius.circular(14.r),
@@ -193,12 +192,13 @@ class _TreatmentRow extends StatelessWidget {
               label: service.names.display(language),
               selected: vm.serviceId == service.id,
               onTap: () => vm.selectService(service.id),
-              icon: Icon(
-                Icons.medical_services_outlined,
-                size: 20.rw,
-                color: vm.serviceId == service.id
-                    ? AppColors.primary
-                    : AppColors.iconGrey,
+              icon: Opacity(
+                opacity: vm.serviceId == service.id ? 1 : 0.5,
+                child: SvgPicture.asset(
+                  AppAssets.iconDental,
+                  width: 20.rw,
+                  height: 20.rw,
+                ),
               ),
             ),
             SizedBox(width: 8.rw),

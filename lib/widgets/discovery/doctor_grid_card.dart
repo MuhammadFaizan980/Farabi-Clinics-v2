@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../common/doctor_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -24,13 +25,7 @@ class DoctorGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = doctor.image;
     final branch = doctor.primaryBranch?.name;
-    final placeholder = Center(
-      child: Icon(
-        Icons.person_outline,
-        size: 48.rw,
-        color: AppColors.primary.withValues(alpha: 0.35),
-      ),
-    );
+    const placeholder = DoctorPlaceholder();
 
     return Container(
       decoration: BoxDecoration(
