@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/constants/locale_keys.g.dart';
 import '../data/models/auth/otp_args_model.dart';
 import '../data/models/booking/booking_models.dart';
+import '../data/models/booking/payment_return_model.dart';
+import '../screens/booking/payment_web_view_screen.dart';
 import '../data/models/discovery/detail_args_models.dart';
 import '../data/models/auth/login_args_model.dart';
 import '../screens/booking/booking_screen.dart';
@@ -76,6 +78,11 @@ class AppRoutesGenerator {
         final args = settings.arguments;
         if (args is! IdArgsModel) return _unknown(settings);
         return _page(settings, DoctorDetailScreen(args: args));
+
+      case AppRoutes.paymentPage:
+        final args = settings.arguments;
+        if (args is! PaymentPageArgsModel) return _unknown(settings);
+        return _page(settings, PaymentWebViewScreen(args: args));
 
       case AppRoutes.branchDetail:
         final args = settings.arguments;

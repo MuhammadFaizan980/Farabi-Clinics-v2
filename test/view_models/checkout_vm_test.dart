@@ -3,7 +3,9 @@ import 'package:farabi_booking_app/data/auth_session.dart';
 import 'package:farabi_booking_app/data/base/app_base_model.dart';
 import 'package:farabi_booking_app/data/constants/locale_keys.g.dart';
 import 'package:farabi_booking_app/data/models/booking/booking_models.dart';
+import 'package:farabi_booking_app/data/models/booking/payment_return_model.dart';
 import 'package:farabi_booking_app/data/models/discovery/discovery_models.dart';
+import 'package:farabi_booking_app/data/network/api_response_model.dart';
 import 'package:farabi_booking_app/repos/booking/checkout_repo.dart';
 import 'package:farabi_booking_app/screens/booking/checkout_vm.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,6 +161,124 @@ void main() {
 
     expect(vm.redemption, isNull);
     expect(vm.qitafError, LocaleKeys.checkout_qitaf_amount_invalid);
+  });
+
+  group('a payment that needs the gateway', () {
+    const pending = PendingBookingDataModel(
+      pendingBookingId: 5,
+      redirectUrl: 'https://pay.example.test/5',
+    );
+    const success = PaymentReturnModel(type: PaymentReturnType.success);
+    const cancel = PaymentReturnModel(type: PaymentReturnType.cancel);
+    const stillWaiting = ApiResponseModel(
+      success: true,
+      data: BookingConfirmationDataModel(status: 'pending'),
+    );
+
+    /// pays by gateway; the payment page "closes" with [returns]
+    Future<(CheckoutVm, List<PaymentPageArgsModel>)> payByGateway({
+      PaymentReturnModel? returns,
+      ApiResponseModel<BookingConfirmationDataModel> answer = stillWaiting,
+    }) async {
+      await boot();
+      repo
+        ..pendingResult = pending
+        ..confirmResult = answer;
+      final opened = <PaymentPageArgsModel>[];
+      final vm = CheckoutVm(
+        _args,
+        openPage: (page) async {
+          opened.add(page);
+          return returns;
+        },
+        confirmRetryDelay: Duration.zero,
+      );
+      await vm.onInit();
+      await vm.pay();
+      return (vm, opened);
+    }
+
+    test('opens the gateway page for the pending booking', () async {
+      final (_, opened) = await payByGateway();
+
+      expect(opened.single.url, pending.redirectUrl);
+      expect(opened.single.pendingBookingId, 5);
+    });
+
+    test('a success return is checked with the api, up to five times',
+        () async {
+      final (vm, _) = await payByGateway(returns: success);
+
+      expect(repo.confirmCalls, 5);
+      expect(vm.paying, isFalse);
+      expect(vm.pending, same(pending));
+      expect(vm.payError, LocaleKeys.checkout_payment_not_confirmed);
+    });
+
+    test('closing the page by hand gets one check and keeps the booking',
+        () async {
+      final (vm, opened) = await payByGateway();
+
+      expect(repo.confirmCalls, 1);
+      expect(vm.payError, LocaleKeys.checkout_payment_incomplete);
+      // the same booking is continued, never a second one
+      expect(vm.canPay, isFalse);
+      await vm.openPaymentPage();
+      expect(opened, hasLength(2));
+      expect(repo.createCalls, 1);
+    });
+
+    for (final status in ['failed', 'expired']) {
+      test('a $status answer drops the booking so paying can start again',
+          () async {
+        final (vm, _) = await payByGateway(
+          returns: cancel,
+          answer: ApiResponseModel(
+            success: true,
+            data: BookingConfirmationDataModel(status: status),
+          ),
+        );
+
+        expect(repo.confirmCalls, 1);
+        expect(vm.pending, isNull);
+        expect(vm.paying, isFalse);
+        expect(vm.payError, LocaleKeys.checkout_payment_failed);
+      });
+    }
+
+    test('forwards the return address reference to the confirm call',
+        () async {
+      await payByGateway(
+        returns: const PaymentReturnModel(
+          type: PaymentReturnType.success,
+          tranRef: 'TST123',
+        ),
+      );
+
+      expect(repo.lastTranRef, 'TST123');
+    });
+
+    test('shows a validation message, never a server fault', () async {
+      final (declined, _) = await payByGateway(
+        returns: success,
+        answer: const ApiResponseModel(
+          success: false,
+          statusCode: 422,
+          messages: ['The payment was declined.'],
+        ),
+      );
+      expect(declined.payError, 'The payment was declined.');
+
+      final (fault, _) = await payByGateway(
+        returns: success,
+        answer: const ApiResponseModel(
+          success: false,
+          statusCode: 500,
+          messages: ['No Revenue account is configured.'],
+        ),
+      );
+      expect(fault.payError, LocaleKeys.checkout_payment_not_confirmed);
+    });
   });
 }
 

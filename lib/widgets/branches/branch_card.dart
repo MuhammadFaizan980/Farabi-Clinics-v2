@@ -23,16 +23,22 @@ class BranchCard extends StatelessWidget {
     required this.callLabel,
     required this.onTap,
     required this.onCall,
+    this.isDetail = false,
     this.positionLabel,
     this.onPrevious,
     this.onNext,
   });
 
+  /// the branch page's card ("Branch Detail Screen" frame): the photo fades
+  /// into the card, and the round arrows hang over the card's side edges at the
+  /// photo's lower corners. it keeps 10 clear on each side for them, so its
+  /// parent gives it that much less side padding.
+  final bool isDetail;
+
   /// "Branch 2 of 2 · Riyadh" under the photo (the branch page only)
   final String? positionLabel;
 
-  /// round arrows over the photo's edges to move to the previous or next
-  /// branch of the region (the branch page only)
+  /// move to the previous or next branch of the region (the branch page only)
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
@@ -47,7 +53,7 @@ class BranchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final address = (branch.address ?? '').trim();
 
-    return GestureDetector(
+    final card = GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
@@ -59,10 +65,11 @@ class BranchCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Photo(branch: branch, onPrevious: onPrevious, onNext: onNext),
+            _Photo(branch: branch, fade: isDetail),
             if ((positionLabel ?? '').isNotEmpty)
               Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(8.rw, 8.rh, 8.rw, 0),
+                // clear of the arrows, which reach below the photo
+                padding: EdgeInsetsDirectional.fromSTEB(8.rw, 22.rh, 8.rw, 0),
                 child: Text(
                   positionLabel!,
                   style: AppTextStyles.fieldError.copyWith(
@@ -71,7 +78,12 @@ class BranchCard extends StatelessWidget {
                 ),
               ),
             Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(8.rw, 8.rh, 8.rw, 0),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                8.rw,
+                (positionLabel ?? '').isNotEmpty ? 4.rh : 8.rh,
+                8.rw,
+                0,
+              ),
               child: Text(
                 branch.names.display(language),
                 maxLines: 1,
@@ -116,22 +128,55 @@ class BranchCard extends StatelessWidget {
         ),
       ),
     );
+
+    if (!isDetail) return card;
+
+    // 44 arrows ending 14 below the photo (centred about 120 below the card's
+    // top), 10 outside the side edges. measured from the photo's bottom so they
+    // never reach the label on short or very wide screens
+    Widget arrow({required bool previous, required VoidCallback onPressed}) =>
+        PositionedDirectional(
+          start: previous ? 0 : null,
+          end: previous ? null : 0,
+          top: 1 + 8.r + 119.rh - 30.rw,
+          child: _ArrowButton(previous: previous, onTap: onPressed),
+        );
+
+    return Stack(
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.symmetric(horizontal: 10.rw),
+          child: card,
+        ),
+        if (onPrevious != null) arrow(previous: true, onPressed: onPrevious!),
+        if (onNext != null) arrow(previous: false, onPressed: onNext!),
+      ],
+    );
   }
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({required this.branch, this.onPrevious, this.onNext});
+  const _Photo({required this.branch, this.fade = false});
 
   final BranchDataModel branch;
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
+
+  /// the lower part fades into the white card (the branch page)
+  final bool fade;
 
   @override
   Widget build(BuildContext context) {
     final image = branch.image;
-    // the branch illustration stands in until the branch has a photo
-    Widget placeholder() =>
-        SvgPicture.asset(AppAssets.imageBranchPlaceholder, fit: BoxFit.cover);
+    // the Figma branch illustration stands in until the branch has a photo.
+    // it is shown whole, on its own background colour, so the wide slot does
+    // not cut off the building
+    Widget placeholder() => ColoredBox(
+          color: const Color(0xFFFDF0F3),
+          child: Image.asset(
+            AppAssets.imageBranchPlaceholder,
+            fit: BoxFit.contain,
+            alignment: Alignment.bottomCenter,
+          ),
+        );
 
     return SizedBox(
       height: 119.rh,
@@ -153,35 +198,22 @@ class _Photo extends StatelessWidget {
                 placeholder: (_, __) => placeholder(),
                 errorWidget: (_, __, ___) => placeholder(),
               ),
+            if (fade)
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.62, 1],
+                    colors: [Color(0x00FFFFFF), AppColors.white],
+                  ),
+                ),
+              ),
             if (branch.ratingCount > 0)
               PositionedDirectional(
                 top: 6.rh,
                 end: 6.rw,
                 child: _RatingPill(rating: branch.ratingAverage),
-              ),
-            if (onPrevious != null)
-              PositionedDirectional(
-                start: 6.rw,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: _ArrowButton(
-                    icon: Icons.chevron_left,
-                    onTap: onPrevious!,
-                  ),
-                ),
-              ),
-            if (onNext != null)
-              PositionedDirectional(
-                end: 6.rw,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: _ArrowButton(
-                    icon: Icons.chevron_right,
-                    onTap: onNext!,
-                  ),
-                ),
               ),
           ],
         ),
@@ -258,32 +290,38 @@ class _CallButton extends StatelessWidget {
   }
 }
 
-/// the round white arrow over the branch photo's edge
+/// the frame's round white arrow: 44 across with a faint grey ring. both
+/// icons follow the reading direction, so "previous" points to the start side
 class _ArrowButton extends StatelessWidget {
-  const _ArrowButton({required this.icon, required this.onTap});
+  const _ArrowButton({required this.previous, required this.onTap});
 
-  final IconData icon;
+  final bool previous;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 30.rw,
-        height: 30.rw,
-        decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.92),
-          shape: BoxShape.circle,
-          boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 6)],
-        ),
-        child: Icon(
-          icon,
-          size: 20.rw,
-          color: AppColors.ink,
-          textDirection: Directionality.of(context),
-          // flips in right-to-left so "previous" stays on the leading side
+    final icon = SvgPicture.asset(
+      AppAssets.iconArrowNext,
+      width: 18.rw,
+      height: 18.rw,
+      matchTextDirection: true,
+    );
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 44.rw,
+          height: 44.rw,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0x14707070), width: 2),
+          ),
+          child: previous ? Transform.flip(flipX: true, child: icon) : icon,
         ),
       ),
     );

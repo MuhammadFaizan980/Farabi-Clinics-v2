@@ -191,6 +191,20 @@ class PendingBookingDataModel {
 }
 
 /// a create-booking call comes back as one or the other, never both.
+/// the answer of the confirm call for a gateway booking
+class BookingConfirmationDataModel {
+  const BookingConfirmationDataModel({this.status, this.booking});
+
+  /// `completed`, `failed`, `expired`, or still waiting
+  final String? status;
+  final BookingDataModel? booking;
+
+  bool get isCompleted => status == 'completed' && booking != null;
+
+  /// the gateway said no, or the unpaid booking ran out of time
+  bool get isOver => status == 'failed' || status == 'expired';
+}
+
 class CreateBookingResultModel {
   const CreateBookingResultModel({this.booking, this.pending});
 

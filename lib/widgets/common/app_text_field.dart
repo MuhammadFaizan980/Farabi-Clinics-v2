@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../data/constants/app_assets.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
+import '../auth/auth_field.dart';
+import '../auth/auth_style.dart';
 
 /// the field box used across the app: 52 tall, radius 14, `#FBFBFB` fill and a
 /// black 8% hairline (the doctors search pill's tokens). focus draws the brand
@@ -15,8 +18,8 @@ class AppFieldDecoration {
     final Color color = hasError
         ? AppColors.error
         : focused
-            ? AppColors.primary
-            : AppColors.hairline8;
+        ? AppColors.primary
+        : AppColors.hairline8;
     return BoxDecoration(
       color: AppColors.fieldFill,
       borderRadius: BorderRadius.circular(14.r),
@@ -41,6 +44,7 @@ class AppTextField extends StatefulWidget {
     this.textAlign = TextAlign.start,
     this.letterSpacing,
     this.formatters,
+    this.authLabelGap = 6,
   });
 
   final TextEditingController controller;
@@ -62,6 +66,10 @@ class AppTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final TextAlign textAlign;
   final double? letterSpacing;
+
+  /// the design space between the label and the box in the auth frame, where
+  /// the first field of a card has 8 and the others 6. unused elsewhere.
+  final double authLabelGap;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -86,6 +94,9 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.errorText != null;
+    // a field never moves in or out of the auth frame, so its tree is stable
+    if (AuthFrameScope.of(context)) return _buildAuth(hasError);
+
     final textStyle = AppTextStyles.fieldText.copyWith(
       color: AppColors.ink,
       letterSpacing: widget.letterSpacing,
@@ -109,22 +120,9 @@ class _AppTextFieldState extends State<AppTextField> {
           child: Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: widget.controller,
-                  focusNode: _focus,
-                  obscureText: _hidden,
-                  keyboardType: widget.keyboardType,
-                  maxLength: widget.maxLength,
-                  textInputAction: widget.textInputAction,
-                  textAlign: widget.textAlign,
-                  onChanged: widget.onChanged,
-                  inputFormatters: [
-                    if (widget.digitsOnly)
-                      FilteringTextInputFormatter.digitsOnly,
-                    ...?widget.formatters,
-                  ],
-                  cursorColor: AppColors.primary,
+                child: _input(
                   style: textStyle,
+                  cursorColor: AppColors.primary,
                   decoration: InputDecoration(
                     isDense: true,
                     counterText: '',
@@ -164,14 +162,128 @@ class _AppTextFieldState extends State<AppTextField> {
                 Expanded(
                   child: Text(
                     widget.errorText!,
-                    style: AppTextStyles.fieldError
-                        .copyWith(color: AppColors.error),
+                    style: AppTextStyles.fieldError.copyWith(
+                      color: AppColors.error,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
       ],
+    );
+  }
+
+  Widget _input({
+    required TextStyle style,
+    required Color cursorColor,
+    required InputDecoration decoration,
+  }) {
+    return TextField(
+      controller: widget.controller,
+      focusNode: _focus,
+      obscureText: _hidden,
+      keyboardType: widget.keyboardType,
+      maxLength: widget.maxLength,
+      textInputAction: widget.textInputAction,
+      textAlign: widget.textAlign,
+      onChanged: widget.onChanged,
+      inputFormatters: [
+        if (widget.digitsOnly) FilteringTextInputFormatter.digitsOnly,
+        ...?widget.formatters,
+      ],
+      cursorColor: cursorColor,
+      style: style,
+      decoration: decoration,
+    );
+  }
+
+  Widget _buildAuth(bool hasError) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AuthFieldLabel(label: widget.label, hasError: hasError),
+        SizedBox(height: widget.authLabelGap.ra),
+        // the text itself is only one line tall, the whole box takes the tap
+        GestureDetector(
+          onTap: _focus.requestFocus,
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          child: AuthFieldBox(
+            focused: _focus.hasFocus,
+            hasError: hasError,
+            padding: EdgeInsetsDirectional.only(
+              start: 16.ra,
+              end: widget.obscure ? 0 : 20.ra,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _input(
+                    style: AppTextStyles.authFieldText.copyWith(
+                      color: AppColors.black,
+                      letterSpacing: widget.letterSpacing,
+                    ),
+                    cursorColor: AppColors.black,
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      counterText: '',
+                      border: InputBorder.none,
+                      hintText: widget.hint,
+                      hintMaxLines: 1,
+                      hintStyle: AppTextStyles.authFieldHint.copyWith(
+                        color: AuthColors.hint,
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.obscure) _authEye(),
+              ],
+            ),
+          ),
+        ),
+        if (hasError)
+          Padding(
+            padding: EdgeInsetsDirectional.only(top: 6.ra, start: 4.ra),
+            child: Text(
+              widget.errorText!,
+              style: AppTextStyles.authFieldError.copyWith(
+                color: AuthColors.error,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// the eye is 20 from the end of the box, its touch area reaches further
+  /// than the icon. a hidden password shows the crossed-out eye.
+  Widget _authEye() {
+    return GestureDetector(
+      onTap: () => setState(() => _hidden = !_hidden),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 48.ra,
+        height: 48.ra,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(end: 20.ra, top: 2.ra),
+            child: SizedBox(
+              width: 20.ra,
+              height: 20.ra,
+              child: Center(
+                child: Image.asset(
+                  _hidden ? AppAssets.authEyeOff : AppAssets.authEye,
+                  width: 20.ra,
+                  height: _hidden ? 20.ra : 15.33.ra,
+                  color: AppColors.black.withAlpha(143),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

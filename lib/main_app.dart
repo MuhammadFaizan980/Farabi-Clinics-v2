@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_flavor/flutter_flavor.dart';
 import 'package:sizer/sizer.dart';
 
@@ -12,6 +13,7 @@ import 'data/network/api_client.dart';
 import 'router/app_navigator.dart';
 import 'router/app_routes.dart';
 import 'router/app_routes_generator.dart';
+import 'utils/app_status_bar.dart';
 import 'utils/app_text_styles.dart';
 import 'utils/color/app_colors.dart';
 
@@ -24,10 +26,7 @@ Future<void> initApp({
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  FlavorConfig(
-    name: flavorName,
-    variables: {'baseUrl': baseUrl},
-  );
+  FlavorConfig(name: flavorName, variables: {'baseUrl': baseUrl});
 
   await AppDi.initDi(baseUrl: baseUrl, enableLogging: enableLogging);
 
@@ -70,20 +69,31 @@ class FarabiBookingApp extends StatelessWidget {
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
+        theme: _theme(Brightness.light, _fontFamily(context)),
+        darkTheme: _theme(Brightness.dark, _fontFamily(context)),
         themeMode: ThemeMode.system,
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppStatusBar.onRed,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }
 
-  ThemeData _theme(Brightness brightness) {
+  /// Arabic is set in Tajawal; null leaves English on the platform font. it
+  /// reads the live locale, so switching language switches the font
+  String? _fontFamily(BuildContext context) =>
+      context.locale.languageCode == 'ar' ? 'Tajawal' : null;
+
+  ThemeData _theme(Brightness brightness, String? fontFamily) {
     final isDark = brightness == Brightness.dark;
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      scaffoldBackgroundColor:
-          isDark ? const Color(0xFF121212) : AppColors.white,
+      fontFamily: fontFamily,
+      scaffoldBackgroundColor: isDark
+          ? const Color(0xFF121212)
+          : AppColors.white,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: brightness,

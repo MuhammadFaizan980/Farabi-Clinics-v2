@@ -152,14 +152,17 @@ class BookingMapper extends AppBaseMapper {
       .whereType<BookingDataModel>()
       .toList(growable: false);
 
-  /// the confirm call answers `{ status: {key}, booking: {...} }`; only a
-  /// `completed` status with a booking counts as confirmed
-  BookingDataModel? confirmedBooking(dynamic raw) {
+  /// the confirm call answers `{ status: {key}, booking: {...} }`; the
+  /// booking comes with a `completed` status
+  BookingConfirmationDataModel? confirmation(dynamic raw) {
     final map = AppBaseMapper.asMap(raw);
+    if (map.isEmpty) return null;
     final status = AppBaseMapper.asString(
         AppBaseMapper.asMap(map['status'])['key']);
-    if (status != 'completed') return null;
-    return booking(map['booking']);
+    return BookingConfirmationDataModel(
+      status: status,
+      booking: status == 'completed' ? booking(map['booking']) : null,
+    );
   }
 
   /// create-booking returns either a full booking or a pending gateway stub.

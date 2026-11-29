@@ -7,8 +7,9 @@ import '../../router/app_navigator.dart';
 import '../../router/app_routes.dart';
 
 class SplashVm extends AppBaseVm {
-  /// there is no refresh endpoint, so a stored token is only proven good by a
-  /// profile call. anything else means a clean logout.
+  /// there is no refresh endpoint, so a stored token is checked with a profile
+  /// call. only the server rejecting it signs the user out: a server error or
+  /// no connection keeps the session, and the profile is fetched again later.
   Future<void> bootstrap() async {
     setBusy(true);
 
@@ -28,7 +29,13 @@ class SplashVm extends AppBaseVm {
       return;
     }
 
-    // token rejected or unusable — drop it rather than carrying it around
+    if (!response.isUnauthorised) {
+      setBusy(false);
+      await AppNavigator.resetTo(AppRoutes.shell);
+      return;
+    }
+
+    // token rejected — drop it rather than carrying it around
     await session.clear();
     AppDi.locator<AppBaseModel>().clear();
     await _goToEntry();

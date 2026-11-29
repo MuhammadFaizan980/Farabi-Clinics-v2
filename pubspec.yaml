@@ -42,6 +42,7 @@ dependencies:
   url_launcher: ^6.3.3
   file_picker: ^11.0.3
   phone_numbers_parser: ^9.0.29
+  webview_flutter: ^4.13.1
 
 dev_dependencies:
   flutter_test:
@@ -53,6 +54,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Arabic only (see main_app.dart); English stays on the platform font. the
+  # licence travels with the files in assets/fonts/Tajawal-OFL.txt
+  fonts:
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/tajawal_regular.ttf
+          weight: 400
+        - asset: assets/fonts/tajawal_medium.ttf
+          weight: 500
+        - asset: assets/fonts/tajawal_bold.ttf
+          weight: 700
   assets:
     - assets/translations/
     - assets/svgs/icons/

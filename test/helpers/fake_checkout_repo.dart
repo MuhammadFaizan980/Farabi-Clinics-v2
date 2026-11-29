@@ -30,6 +30,14 @@ class FakeCheckoutRepo extends CheckoutRepo {
   int contextCalls = 0;
   int createCalls = 0;
   CreateBookingRequestModel? lastRequest;
+  PendingBookingDataModel? pendingResult;
+  int confirmCalls = 0;
+  ApiResponseModel<BookingConfirmationDataModel> confirmResult =
+      const ApiResponseModel(
+    success: true,
+    data: BookingConfirmationDataModel(status: 'pending'),
+  );
+  String? lastTranRef;
   String? lastCoupon;
 
   @override
@@ -72,6 +80,12 @@ class FakeCheckoutRepo extends CheckoutRepo {
   ) async {
     createCalls++;
     lastRequest = request;
+    if (pendingResult != null) {
+      return ApiResponseModel(
+        success: true,
+        data: CreateBookingResultModel(pending: pendingResult),
+      );
+    }
     return ApiResponseModel(
       success: true,
       data: CreateBookingResultModel(
@@ -112,9 +126,12 @@ class FakeCheckoutRepo extends CheckoutRepo {
       const ApiResponseModel(success: true, data: {});
 
   @override
-  Future<ApiResponseModel<BookingDataModel>> confirmPendingBooking(
+  Future<ApiResponseModel<BookingConfirmationDataModel>> confirmPendingBooking(
     int pendingBookingId, {
     String? tranRef,
-  }) async =>
-      const ApiResponseModel(success: false, messages: ['pending']);
+  }) async {
+    confirmCalls++;
+    lastTranRef = tranRef;
+    return confirmResult;
+  }
 }

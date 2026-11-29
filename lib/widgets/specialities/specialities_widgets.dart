@@ -16,7 +16,7 @@ import '../discovery/doctor_card.dart';
 /// the "Choose Speciality" card: one selectable icon tile per main service.
 /// the icon is the service's own `image_url`; a service without one gets a
 /// plain medical glyph. the selected tile has a red border and a check badge.
-class SpecialityPicker extends StatelessWidget {
+class SpecialityPicker extends StatefulWidget {
   const SpecialityPicker({
     super.key,
     required this.title,
@@ -33,7 +33,59 @@ class SpecialityPicker extends StatelessWidget {
   final ValueChanged<ServiceDataModel> onSelected;
 
   @override
+  State<SpecialityPicker> createState() => _SpecialityPickerState();
+}
+
+class _SpecialityPickerState extends State<SpecialityPicker> {
+  final _controller = ScrollController();
+  final _selectedKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _revealSelected(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(SpecialityPicker old) {
+    super.didUpdateWidget(old);
+    if (old.selectedId != widget.selectedId ||
+        old.services != widget.services) {
+      _revealSelected(animate: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// scrolls the rail (never the page) just far enough to show the selected
+  /// tile, for instance after stepping to another branch
+  void _revealSelected({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      final tile = _selectedKey.currentContext?.findRenderObject();
+      if (tile == null) return;
+      for (final policy in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ]) {
+        _controller.position.ensureVisible(
+          tile,
+          alignmentPolicy: policy,
+          duration:
+              animate ? const Duration(milliseconds: 200) : Duration.zero,
+        );
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final services = widget.services;
+
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -47,22 +99,30 @@ class SpecialityPicker extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            widget.title,
             style: AppTextStyles.sectionTitle.copyWith(color: AppColors.ink),
           ),
-          SizedBox(height: 5.rh),
+          SizedBox(height: 1.rh),
           SingleChildScrollView(
+            controller: _controller,
             scrollDirection: Axis.horizontal,
+            // room for the check badge, which sits just outside its tile
+            padding: EdgeInsetsDirectional.only(top: 4.rw, end: 4.rw),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var i = 0; i < services.length; i++) ...[
                   if (i > 0) SizedBox(width: 16.rw),
-                  SpecialityTile(
-                    service: services[i],
-                    selected: services[i].id == selectedId,
-                    language: language,
-                    onTap: () => onSelected(services[i]),
+                  KeyedSubtree(
+                    key: services[i].id == widget.selectedId
+                        ? _selectedKey
+                        : ValueKey(services[i].id),
+                    child: SpecialityTile(
+                      service: services[i],
+                      selected: services[i].id == widget.selectedId,
+                      language: widget.language,
+                      onTap: () => widget.onSelected(services[i]),
+                    ),
                   ),
                 ],
               ],
@@ -102,9 +162,13 @@ class SpecialityTile extends StatelessWidget {
     // single word needs it, so no word is cut mid-way), but never narrower
     // than the 56 tile, like the Figma row. a wrapped label would otherwise
     // keep the full wrap width and push the tiles far apart.
+    // measured in the font it is painted in (Tajawal in Arabic comes from
+    // the surrounding text style, which a bare TextPainter does not see)
+    final measureStyle = DefaultTextStyle.of(context).style.merge(labelStyle);
+
     double measure(String text, double maxWidth) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: labelStyle),
+        text: TextSpan(text: text, style: measureStyle),
         textDirection: Directionality.of(context),
         textAlign: TextAlign.center,
         maxLines: 2,
@@ -257,7 +321,7 @@ class SpecialityServiceCard extends StatelessWidget {
                 SizedBox(width: 10.rw),
                 Text(
                   LocaleKeys.specialities_doctors_available.tr(
-                    args: ['${entry.doctorCount}'],
+                    args: [loading ? '…' : '${entry.doctorCount}'],
                   ),
                   style: AppTextStyles.doctorsAvailable.copyWith(
                     color: AppColors.inkSecondary,
@@ -337,6 +401,12 @@ class _RailDoctorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = doctor.image;
     final branch = doctor.primaryBranch?.name;
+    final years = doctor.experienceYears ?? 0;
+    // the frame's line is the doctor's experience; the branch stands in when
+    // the api has none
+    final detail = years > 0
+        ? LocaleKeys.doctors_years_experience.plural(years)
+        : branch;
     const placeholder = DoctorPlaceholder();
 
     return Container(
@@ -399,7 +469,7 @@ class _RailDoctorCard extends StatelessWidget {
               style: AppTextStyles.listCardTitle.copyWith(color: AppColors.ink),
             ),
           ),
-          if (branch != null)
+          if (detail != null)
             PositionedDirectional(
               top: 203.5.rh,
               start: 12.rw,
@@ -407,14 +477,16 @@ class _RailDoctorCard extends StatelessWidget {
               child: Row(
                 children: [
                   SvgPicture.asset(
-                    AppAssets.iconLocationPin,
+                    years > 0
+                        ? AppAssets.iconStatExperience
+                        : AppAssets.iconLocationPin,
                     width: 20.rw,
                     height: 20.rw,
                   ),
                   SizedBox(width: 6.rw),
                   Expanded(
                     child: Text(
-                      branch,
+                      detail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.cardSubtitle.copyWith(

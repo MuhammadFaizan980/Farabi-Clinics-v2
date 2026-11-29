@@ -2,12 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
+import '../../../data/constants/app_assets.dart';
 import '../../../data/constants/locale_keys.g.dart';
 import '../../../utils/app_text_styles.dart';
 import '../../../utils/color/app_colors.dart';
 import '../../../utils/extensions/responsive_extensions.dart';
 import '../../../utils/extensions/vm_init_extension.dart';
 import '../../../widgets/common/app_state_views.dart';
+import '../../../widgets/common/empty_illustration.dart';
 import '../../../widgets/more/more_header.dart';
 import 'offers_vm.dart';
 
@@ -38,9 +40,17 @@ class OffersScreen extends StatelessWidget {
                   : vm.isEmpty
                   // the dev dataset has no offers, so this is the state
                   // that actually ships today
-                  ? AppEmptyView(
-                      title: LocaleKeys.offers_no_offers.tr(),
-                      subtitle: LocaleKeys.offers_subtitle.tr(),
+                  ? Align(
+                      alignment: Alignment.topCenter,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(top: 76.rh),
+                        child: EmptyIllustration(
+                          asset: AppAssets.iconNoAppointment,
+                          size: 132,
+                          title: LocaleKeys.offers_no_offers.tr(),
+                          subtitle: LocaleKeys.offers_subtitle.tr(),
+                        ),
+                      ),
                     )
                   : RefreshIndicator(
                       onRefresh: vm.refresh,

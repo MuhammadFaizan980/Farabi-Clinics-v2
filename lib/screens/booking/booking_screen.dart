@@ -400,10 +400,14 @@ class _TimeGrid extends StatelessWidget {
       message = LocaleKeys.booking_no_slots.tr();
     }
     if (message != null) {
-      return Text(
-        message,
-        style: AppTextStyles.cardSubtitle.copyWith(
-          color: AppColors.inkSecondary,
+      // the same inset as the time chips it stands in for
+      return Padding(
+        padding: EdgeInsetsDirectional.symmetric(horizontal: 16.rw),
+        child: Text(
+          message,
+          style: AppTextStyles.cardSubtitle.copyWith(
+            color: AppColors.inkSecondary,
+          ),
         ),
       );
     }

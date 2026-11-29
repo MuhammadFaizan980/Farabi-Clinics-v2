@@ -26,9 +26,11 @@ class HomeDoctorsRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // the rail is as tall as its tallest card and no taller, and each card is
-    // only as tall as its own content: a doctor with no specialities has no
-    // chips row, so it ends right under the branch line with no blank strip
+    // every card in the row is the same height. a doctor with no specialities
+    // beside ones who have them gets a taller photo in place of the chips row,
+    // so no card has a blank strip inside it or a gap under it
+    final railHasChips = doctors.any((d) => _chipLabels(d).isNotEmpty);
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsetsDirectional.symmetric(horizontal: 20.rw),
@@ -40,6 +42,7 @@ class HomeDoctorsRail extends StatelessWidget {
             HomeDoctorCard(
               doctor: doctors[i],
               language: language,
+              fillsChipRow: railHasChips && _chipLabels(doctors[i]).isEmpty,
               onTap: () => onDoctorTap(doctors[i]),
             ),
           ],
@@ -49,13 +52,24 @@ class HomeDoctorsRail extends StatelessWidget {
   }
 }
 
+List<String> _chipLabels(DoctorDataModel doctor) => doctor.specialities
+    .map((s) => s.name)
+    .whereType<String>()
+    .where((name) => name.isNotEmpty)
+    .toList(growable: false);
+
 class HomeDoctorCard extends StatelessWidget {
   const HomeDoctorCard({
     super.key,
     required this.doctor,
     required this.language,
     required this.onTap,
+    this.fillsChipRow = false,
   });
+
+  /// no chips of its own, in a row where others have them: the photo takes
+  /// their place
+  final bool fillsChipRow;
 
   final DoctorDataModel doctor;
   final String language;
@@ -64,11 +78,7 @@ class HomeDoctorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final branch = doctor.primaryBranch?.name;
-    final specialities = doctor.specialities
-        .map((s) => s.name)
-        .whereType<String>()
-        .where((name) => name.isNotEmpty)
-        .toList(growable: false);
+    final specialities = _chipLabels(doctor);
 
     return GestureDetector(
       onTap: onTap,
@@ -84,7 +94,9 @@ class HomeDoctorCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 171.rh,
+              // 45: the 11 gap, 34 chips and 12 below them, less the 12 a
+              // card without chips already ends with
+              height: 171.rh + (fillsChipRow ? 45.rh : 0),
               child: ClipRRect(
                 borderRadius: BorderRadiusDirectional.only(
                   topStart: Radius.circular(19.r),
@@ -134,6 +146,7 @@ class HomeDoctorCard extends StatelessWidget {
                       color: AppColors.ink,
                     ),
                   ),
+                  if (branch != null) SizedBox(height: 4.rh),
                   if (branch != null)
                     Row(
                       children: [
