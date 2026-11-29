@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import '../../widgets/common/doctor_placeholder.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/constants/app_assets.dart';
@@ -8,6 +9,7 @@ import '../../data/constants/locale_keys.g.dart';
 import '../../data/models/booking/booking_models.dart';
 import '../../router/app_navigator.dart';
 import '../../router/app_routes.dart';
+import '../../utils/app_status_bar.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
 import '../../utils/extensions/responsive_extensions.dart';
@@ -33,57 +35,61 @@ class BookingSuccessScreen extends StatelessWidget {
         ? null
         : booking.services.first.name;
 
-    return Scaffold(
-      backgroundColor: AppColors.listBackground,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsetsDirectional.fromSTEB(24.rw, 12.rh, 24.rw, 24.rh),
-          child: Column(
-            children: [
-              Image.asset(
-                AppAssets.imageBookingSuccess,
-                width: 365.rw,
-                height: 225.rh,
-                fit: BoxFit.contain,
-              ),
-              SizedBox(height: 4.rh),
-              Text(
-                LocaleKeys.booking_success_title.tr(),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.successTitle.copyWith(
-                  color: const Color(0xFF050505),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // no red header here, so the status bar needs dark icons
+      value: AppStatusBar.onPale,
+      child: Scaffold(
+        backgroundColor: AppColors.listBackground,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(24.rw, 12.rh, 24.rw, 24.rh),
+            child: Column(
+              children: [
+                Image.asset(
+                  AppAssets.imageBookingSuccess,
+                  width: 365.rw,
+                  height: 225.rh,
+                  fit: BoxFit.contain,
                 ),
-              ),
-              SizedBox(height: 8.rh),
-              Text(
-                LocaleKeys.booking_success_body.tr(),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.successBody.copyWith(
-                  color: const Color(0xFF525252),
+                SizedBox(height: 4.rh),
+                Text(
+                  LocaleKeys.booking_success_title.tr(),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.successTitle.copyWith(
+                    color: const Color(0xFF050505),
+                  ),
                 ),
-              ),
-              SizedBox(height: 28.rh),
-              _SummaryCard(
-                booking: booking,
-                service: service,
-                dateLabel: dateLabel,
-                timeLabel: timeLabel,
-              ),
-              SizedBox(height: 16.rh),
-              GestureDetector(
-                onTap: () => AppNavigator.resetTo(AppRoutes.shell),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: EdgeInsetsDirectional.symmetric(vertical: 8.rh),
-                  child: Text(
-                    LocaleKeys.booking_back_home.tr(),
-                    style: AppTextStyles.rowTitle.copyWith(
-                      color: AppColors.inkSecondary,
+                SizedBox(height: 8.rh),
+                Text(
+                  LocaleKeys.booking_success_body.tr(),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.successBody.copyWith(
+                    color: const Color(0xFF525252),
+                  ),
+                ),
+                SizedBox(height: 28.rh),
+                _SummaryCard(
+                  booking: booking,
+                  service: service,
+                  dateLabel: dateLabel,
+                  timeLabel: timeLabel,
+                ),
+                SizedBox(height: 16.rh),
+                GestureDetector(
+                  onTap: () => AppNavigator.resetTo(AppRoutes.shell),
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.symmetric(vertical: 8.rh),
+                    child: Text(
+                      LocaleKeys.booking_back_home.tr(),
+                      style: AppTextStyles.rowTitle.copyWith(
+                        color: AppColors.inkSecondary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

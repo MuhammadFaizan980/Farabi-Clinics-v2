@@ -22,8 +22,8 @@ import 'branch_detail_vm.dart';
 
 /// the site's branch page: red header with the branch name, an image card
 /// (rating only when the api has one, name, address), a "Choose Speciality"
-/// rail of the branch's services, then one section per service with its
-/// doctors or the "No Doctor Available" state. all of it is branch, service
+/// rail of the branch's services, then one section per service (the selected one
+/// first) with its doctors or the "No Doctor Available" state. all of it is branch, service
 /// and doctor data from the api.
 class BranchDetailScreen extends StatelessWidget {
   const BranchDetailScreen({super.key, required this.args});
@@ -89,9 +89,12 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsetsDirectional.fromSTEB(16.rw, 8.rh, 16.rw, 16.rh),
+      // 6 here and 10 on everything but the branch card, whose arrows hang
+      // into that margin
+      padding: EdgeInsetsDirectional.fromSTEB(6.rw, 8.rh, 6.rw, 16.rh),
       children: [
         BranchCard(
+          isDetail: true,
           branch: branch,
           language: language,
           addressFallback: LocaleKeys.branches_address_unavailable.tr(),
@@ -110,19 +113,33 @@ class _Content extends StatelessWidget {
           onPrevious: vm.canStep ? () => vm.step(-1) : null,
           onNext: vm.canStep ? () => vm.step(1) : null,
         ),
-        if (branch.services.isNotEmpty) ...[
+        if (vm.selectedService case final selected?) ...[
           SizedBox(height: 4.rh),
-          SpecialityPicker(
-            title: LocaleKeys.specialities_choose_speciality.tr(),
-            services: branch.services,
-            selectedId: null,
-            language: language,
-            onSelected: (_) {},
+          Padding(
+            padding: EdgeInsetsDirectional.symmetric(horizontal: 10.rw),
+            child: SpecialityPicker(
+              title: LocaleKeys.specialities_choose_speciality.tr(),
+              services: branch.services,
+              selectedId: selected.id,
+              language: language,
+              onSelected: (service) => vm.selectService(service.id),
+            ),
           ),
-          for (final service in branch.services) ...[
-            SizedBox(height: 4.rh),
-            _ServiceSection(vm: vm, service: service, language: language),
-          ],
+          // every service has its section, as in the frame; the selected one
+          // comes first. keyed so one's doctors never show under another title
+          for (final service in [
+            selected,
+            ...branch.services.where((s) => s.id != selected.id),
+          ])
+            Padding(
+              key: ValueKey('${branch.id}-${service.id}'),
+              padding: EdgeInsetsDirectional.fromSTEB(10.rw, 4.rh, 10.rw, 0),
+              child: _ServiceSection(
+                vm: vm,
+                service: service,
+                language: language,
+              ),
+            ),
         ],
       ],
     );

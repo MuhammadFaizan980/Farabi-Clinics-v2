@@ -72,7 +72,7 @@ class CheckoutRepoImp extends CheckoutRepo {
       apiClient.delete(EndPoints.qitafRedemptionDelete(redemptionId), body: {});
 
   @override
-  Future<ApiResponseModel<BookingDataModel>> confirmPendingBooking(
+  Future<ApiResponseModel<BookingConfirmationDataModel>> confirmPendingBooking(
     int pendingBookingId, {
     String? tranRef,
   }) async {
@@ -80,6 +80,6 @@ class CheckoutRepoImp extends CheckoutRepo {
       EndPoints.confirmPendingBooking(pendingBookingId),
       body: {if (tranRef != null && tranRef.isNotEmpty) 'tran_ref': tranRef},
     );
-    return response.mapData(bookingMapper.confirmedBooking);
+    return response.mapData(bookingMapper.confirmation);
   }
 }

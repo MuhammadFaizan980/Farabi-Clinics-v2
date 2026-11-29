@@ -6,17 +6,43 @@ import '../../data/base/app_base_vm.dart';
 import '../../data/constants/locale_keys.g.dart';
 import '../../data/constants/payment_methods.dart';
 import '../../data/models/booking/booking_models.dart';
+import '../../data/models/booking/payment_return_model.dart';
 import '../../repos/booking/checkout_repo.dart';
 import '../../router/app_navigator.dart';
 import '../../router/app_routes.dart';
-import '../../utils/launcher.dart';
 
 /// the "Review & Pay" page: prices the booking, applies a promo code or STC
 /// Qitaf points, lists the payment methods the api offers, and places the
 /// booking. the booking page hands it the doctor, service, branch, date and
 /// time; nothing here is computed locally except the Qitaf deduction.
 class CheckoutVm extends AppBaseVm {
-  CheckoutVm(this.args);
+  // ignore_for_file: prefer_initializing_formals
+  CheckoutVm(
+    this.args, {
+    Future<PaymentReturnModel?> Function(PaymentPageArgsModel page) openPage =
+        _showPaymentPage,
+    Duration confirmRetryDelay = const Duration(seconds: 2),
+  }) : _openPage = openPage,
+       _confirmRetryDelay = confirmRetryDelay;
+
+  /// both are only replaced by tests
+  final Future<PaymentReturnModel?> Function(PaymentPageArgsModel page)
+  _openPage;
+  final Duration _confirmRetryDelay;
+
+  /// completes when the payment page closes: with the gateway's return, or with
+  /// nothing when the patient closed it
+  static Future<PaymentReturnModel?> _showPaymentPage(
+    PaymentPageArgsModel page,
+  ) async {
+    final result = await AppNavigator.push<Object?>(
+      AppRoutes.paymentPage,
+      arguments: page,
+    );
+    return result is PaymentReturnModel ? result : null;
+  }
+
+  bool _pageOpen = false;
 
   final CheckoutArgsModel args;
 
@@ -84,7 +110,8 @@ class CheckoutVm extends AppBaseVm {
 
     if (!response.success || response.data == null) {
       if (isCouponTry) {
-        _couponError = response.fieldErrors['coupon_code']?.first ??
+        _couponError =
+            response.fieldErrors['coupon_code']?.first ??
             response.message ??
             LocaleKeys.errors_unexpected;
       } else {
@@ -121,6 +148,7 @@ class CheckoutVm extends AppBaseVm {
   }
 
   void selectGateway(String slug) {
+    if (_pending == null) _payError = null;
     _gatewaySlug = slug;
     notifyListeners();
   }
@@ -217,6 +245,7 @@ class CheckoutVm extends AppBaseVm {
 
     // re-check the slot right before paying, someone may have taken it
     final stillOk = await _loadContext();
+    if (disposed) return;
     final fresh = _context;
     if (!stillOk || fresh == null || !fresh.appointment.slotAvailable) {
       _paying = false;
@@ -239,6 +268,7 @@ class CheckoutVm extends AppBaseVm {
       ),
     );
 
+    if (disposed) return;
     _paying = false;
     if (!response.success || response.data == null) {
       _payError = response.message ?? LocaleKeys.errors_unexpected;
@@ -248,12 +278,11 @@ class CheckoutVm extends AppBaseVm {
 
     final result = response.data!;
     if (result.needsGateway) {
-      // card / BNPL: the payment page opens outside the app, and the booking
-      // is confirmed once the user comes back
+      // card / BNPL: the payment page opens inside the app and its return
+      // address leads back here
       _pending = result.pending;
       notifyListeners();
-      final url = result.pending!.redirectUrl;
-      if (url != null && url.isNotEmpty) await openUrl(url);
+      await openPaymentPage();
       return;
     }
 
@@ -263,33 +292,97 @@ class CheckoutVm extends AppBaseVm {
     );
   }
 
-  /// after the payment page: ask the api to confirm, up to five times like
-  /// the website does
-  Future<void> confirmPendingPayment() async {
+  /// opens the gateway's page for the pending booking inside the app (or opens
+  /// it again, for the same booking), then asks the api what came of it. the
+  /// patient is never asked whether they paid
+  Future<void> openPaymentPage() async {
     final pending = _pending;
-    if (pending == null || _paying) return;
+    if (pending == null || _pageOpen || _paying || disposed) return;
 
+    final url = pending.redirectUrl;
+    if (url == null || url.isEmpty) {
+      _payError = LocaleKeys.checkout_payment_open_failed;
+      notifyListeners();
+      return;
+    }
+
+    _payError = null;
+    notifyListeners();
+
+    final PaymentReturnModel? result;
+    _pageOpen = true;
+    try {
+      result = await _openPage(
+        PaymentPageArgsModel(
+          url: url,
+          pendingBookingId: pending.pendingBookingId,
+        ),
+      );
+    } finally {
+      _pageOpen = false;
+    }
+    if (disposed) return;
+    await _settle(pending, result);
+  }
+
+  /// the return address only says where the gateway sent the patient; whether
+  /// there is a booking is the api's answer, asked up to five times like the
+  /// website does
+  Future<void> _settle(
+    PendingBookingDataModel pending,
+    PaymentReturnModel? result,
+  ) async {
     _paying = true;
     _payError = null;
     notifyListeners();
 
-    for (var attempt = 0; attempt < 5; attempt++) {
-      final response = await repo<CheckoutRepo>()
-          .confirmPendingBooking(pending.pendingBookingId);
-      if (response.success && response.data != null) {
-        _paying = false;
-        await AppNavigator.replaceWith(
-          AppRoutes.bookingSuccess,
-          arguments: BookingSuccessArgsModel(booking: response.data!),
+    // a page that was only closed gets one look, in case the payment went
+    // through before the gateway could send the patient back
+    final attempts = result == null ? 1 : 5;
+    String? reason;
+    try {
+      for (var attempt = 0; attempt < attempts && !disposed; attempt++) {
+        final response = await repo<CheckoutRepo>().confirmPendingBooking(
+          pending.pendingBookingId,
+          tranRef: result?.tranRef,
         );
-        return;
+        if (disposed) return;
+        final confirmation = response.success ? response.data : null;
+        if (confirmation != null && confirmation.isCompleted) {
+          _paying = false;
+          await AppNavigator.replaceWith(
+            AppRoutes.bookingSuccess,
+            arguments: BookingSuccessArgsModel(booking: confirmation.booking!),
+          );
+          return;
+        }
+        if (confirmation != null && confirmation.isOver) {
+          // nothing was booked, so paying can start again
+          _pending = null;
+          _payError = LocaleKeys.checkout_payment_failed;
+          return;
+        }
+        // the api client signs the user out on a 401
+        if (response.isUnauthorised) return;
+        // only the last answer counts, and only a validation message is
+        // written for the patient (a server fault carries internal text)
+        reason = response.isValidationError ? response.message : null;
+        if (attempt < attempts - 1) {
+          await Future<void>.delayed(_confirmRetryDelay);
+        }
       }
-      await Future<void>.delayed(const Duration(seconds: 2));
+      // still waiting: the pending booking is kept, so it cannot be paid twice.
+      // the server's own words when it gave any (the transport codes are not
+      // sentences)
+      _payError = (reason != null && reason.contains(' '))
+          ? reason
+          : (result?.isSuccess ?? false)
+          ? LocaleKeys.checkout_payment_not_confirmed
+          : LocaleKeys.checkout_payment_incomplete;
+    } finally {
+      _paying = false;
+      if (!disposed) notifyListeners();
     }
-
-    _paying = false;
-    _payError = LocaleKeys.checkout_payment_not_confirmed;
-    notifyListeners();
   }
 
   String _slotKey(CheckoutContextDataModel? checkout) {

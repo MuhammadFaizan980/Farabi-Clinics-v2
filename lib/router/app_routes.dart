@@ -14,6 +14,7 @@ class AppRoutes {
   static const String serviceDetail = '/service';
   static const String booking = '/booking';
   static const String checkout = '/checkout';
+  static const String paymentPage = '/payment';
   static const String bookingSuccess = '/booking-success';
   static const String bookings = '/bookings';
   static const String reschedule = '/reschedule';

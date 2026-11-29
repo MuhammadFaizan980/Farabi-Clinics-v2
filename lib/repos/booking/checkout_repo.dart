@@ -36,9 +36,9 @@ abstract class CheckoutRepo with AppBaseRepo {
 
   Future<ApiResponseModel<dynamic>> qitafRemove(int redemptionId);
 
-  /// confirms a gateway booking after the payment page; `tranRef` is omitted
-  /// when the gateway returned none
-  Future<ApiResponseModel<BookingDataModel>> confirmPendingBooking(
+  /// asks what came of a gateway booking after the payment page; `tranRef` is
+  /// omitted when the gateway returned none
+  Future<ApiResponseModel<BookingConfirmationDataModel>> confirmPendingBooking(
     int pendingBookingId, {
     String? tranRef,
   });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/auth/auth_style.dart';
 import 'extensions/responsive_extensions.dart';
 
 /// the website ships four weights of the Farabi family (light / medium /
@@ -185,4 +186,42 @@ class AppTextStyles {
 
   /// field error line: 12 / 16, 500
   static TextStyle get fieldError => _figma(12, 16, FontWeight.w500);
+
+  // ---- the auth frame, at the sizes of the HR app's sign-in page ----
+
+  /// [_figma] on the clamped scale of the auth frame
+  static TextStyle _auth(double size, double lineHeight, FontWeight weight) =>
+      _figma(size, lineHeight, weight).copyWith(fontSize: size.ra);
+
+  /// the large title in the red header: 40 / 40, 600, -2% tracking
+  static TextStyle get authHeaderTitle =>
+      _auth(40, 40, FontWeight.w600).copyWith(letterSpacing: -0.8.ra);
+
+  /// heading inside the card: 20 / 26, 600
+  static TextStyle get authCardHeading => _auth(20, 26, FontWeight.w600);
+
+  /// the line under the heading: 15 / 19, 400
+  static TextStyle get authCardSubtitle => _auth(15, 19, FontWeight.w400);
+
+  /// field label, set in capitals: 12 / 15, 600
+  static TextStyle get authFieldLabel => _auth(12, 15, FontWeight.w600);
+
+  /// field value 16 / 20, 500; hint 15, 400 on the same 20 line
+  static TextStyle get authFieldText => _auth(16, 20, FontWeight.w500);
+  static TextStyle get authFieldHint => _auth(15, 20, FontWeight.w400);
+
+  /// [fieldError] in the auth frame: 12 / 16, 500
+  static TextStyle get authFieldError => _auth(12, 16, FontWeight.w500);
+
+  /// [link] in the auth frame: 14 / 20, 600
+  static TextStyle get authLink => _auth(14, 20, FontWeight.w600);
+
+  /// a choice row of the card (the language tiles): 15 / 22, 500
+  static TextStyle get authOption => _auth(15, 22, FontWeight.w500);
+
+  /// "forgot password": 14 / 18, 500
+  static TextStyle get authForgotLink => _auth(14, 18, FontWeight.w500);
+
+  /// button label: 15.5 / 20, 600
+  static TextStyle get authButton => _auth(15.5, 20, FontWeight.w600);
 }

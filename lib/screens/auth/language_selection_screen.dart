@@ -8,8 +8,8 @@ import '../../router/app_navigator.dart';
 import '../../router/app_routes.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/color/app_colors.dart';
-import '../../utils/extensions/responsive_extensions.dart';
 import '../../widgets/auth/auth_scaffold.dart';
+import '../../widgets/auth/auth_style.dart';
 import '../../widgets/common/app_button.dart';
 import 'language_selection_vm.dart';
 
@@ -30,13 +30,13 @@ class LanguageSelectionScreen extends StatelessWidget {
               isSelected: vm.isSelected(AppLocales.english),
               onTap: () => vm.select(AppLocales.english),
             ),
-            SizedBox(height: 12.rh),
+            SizedBox(height: 12.ra),
             _LanguageTile(
               label: LocaleKeys.language_arabic.tr(),
               isSelected: vm.isSelected(AppLocales.arabic),
               onTap: () => vm.select(AppLocales.arabic),
             ),
-            SizedBox(height: 28.rh),
+            SizedBox(height: 28.ra),
             AppButton(
               label: LocaleKeys.common_continue_label.tr(),
               isLoading: vm.isBusy,
@@ -76,11 +76,11 @@ class _LanguageTile extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          height: 56.rh,
-          padding: EdgeInsetsDirectional.symmetric(horizontal: 16.rw),
+          height: 56.ra,
+          padding: EdgeInsetsDirectional.symmetric(horizontal: 16.ra),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.redSelected6 : AppColors.fieldFill,
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(14.ra),
             border: Border.all(
               color: isSelected ? AppColors.primary : AppColors.hairline8,
               width: isSelected ? 1.5 : 1,
@@ -91,10 +91,9 @@ class _LanguageTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: AppTextStyles.fieldText.copyWith(
+                  style: AppTextStyles.authOption.copyWith(
                     color: AppColors.ink,
-                    fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
@@ -103,7 +102,7 @@ class _LanguageTile extends StatelessWidget {
                 isSelected
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
-                size: 22.rw,
+                size: 22.ra,
                 color: isSelected ? AppColors.primary : AppColors.iconGrey,
               ),
             ],

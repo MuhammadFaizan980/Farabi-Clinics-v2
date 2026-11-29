@@ -24,8 +24,11 @@ class ShellScreen extends StatelessWidget {
       viewModelBuilder: ShellVm.new,
       builder: (context, vm, child) => Scaffold(
         backgroundColor: colors.background,
-        // IndexedStack keeps each tab's scroll position and loaded data
+        // IndexedStack keeps each tab's scroll position and loaded data. names
+        // arrive from the server already translated, so a language switch
+        // rebuilds the tabs and they load again in the new language
         body: IndexedStack(
+          key: ValueKey(context.locale.languageCode),
           index: vm.index,
           children: [
             HomeScreen(onSelectTab: vm.setIndex),

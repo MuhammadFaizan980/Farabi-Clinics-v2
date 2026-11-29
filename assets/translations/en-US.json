@@ -36,7 +36,8 @@
   },
   "auth": {
     "login_title": "Welcome Back",
-    "login_subtitle": "Sign in to your account",
+    "login_subtitle": "Login to your account to continue.",
+    "login_header_title": "Sign in to your\nAccount",
     "mobile_label": "Mobile number",
     "mobile_hint": "05XXXXXXXX",
     "password_label": "Password",
@@ -69,6 +70,7 @@
     "logout_confirm_title": "Log out?",
     "logout_confirm_body": "You'll need to sign in again to manage bookings.",
     "phone_label": "Phone Number",
+    "phone_hint": "Enter phone number",
     "password_create_hint": "Create a password",
     "create_account": "Create Account",
     "generic_error": "Something went wrong. Please try again.",
@@ -117,7 +119,7 @@
     "video_consultation": "Video Consultation",
     "audio_consultation": "Audio Consultation",
     "available_doctors": "Available Doctors",
-    "expert_title": "Get Expert Medical Consultation",
+    "expert_title": "Get Expert Medical\nConsultation",
     "expert_body": "Our doctor provide expert medical advice & consultation.",
     "expert_link": "Visit Consultation",
     "location_title": "Location Base Appointment",
@@ -125,6 +127,14 @@
   },
   "doctors": {
     "video_consult": "Video Consult",
+    "years_experience": {
+      "zero": "{} Years Experience",
+      "one": "{} Year Experience",
+      "two": "{} Years Experience",
+      "few": "{} Years Experience",
+      "many": "{} Years Experience",
+      "other": "{} Years Experience"
+    },
     "audio_consult": "Audio Consult",
     "title": "Doctors",
     "search_hint": "Search by doctor name",
@@ -444,8 +454,8 @@
     "no_posts": "No articles yet"
   },
   "offers": {
-    "title": "Offers made just for you.",
-    "subtitle": "Discover our latest deals and discounts across all specialties and branches.",
+    "title": "Offers",
+    "subtitle": "New offers and discounts will appear here.\ncheck back soon.",
     "no_offers": "No offers right now"
   },
   "about_page": {
@@ -549,8 +559,13 @@
     "payable": "To pay",
     "methods": "Payment Methods",
     "swipe": "Swipe to Pay ({})",
-    "paid_pending": "Finish the payment in the browser, then confirm here",
-    "confirm_payment": "I've completed the payment",
-    "payment_not_confirmed": "We could not confirm the payment yet. Please try again in a moment."
+    "paid_pending": "Your payment is not finished yet",
+    "payment_not_confirmed": "We could not confirm the payment yet. Please try again in a moment.",
+    "payment_open_failed": "We couldn't open the payment page. Please try again.",
+    "payment_title": "Payment",
+    "continue_payment": "Continue payment",
+    "payment_checking": "Checking your payment…",
+    "payment_failed": "Your payment could not be completed, so no appointment was booked. Please try again.",
+    "payment_incomplete": "The payment was not completed. You can continue it below."
   }
 }

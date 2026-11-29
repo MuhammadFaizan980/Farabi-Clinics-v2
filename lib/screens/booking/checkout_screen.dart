@@ -855,7 +855,9 @@ class _PayBar extends StatelessWidget {
           ],
           if (vm.pending != null) ...[
             Text(
-              LocaleKeys.checkout_paid_pending.tr(),
+              vm.paying
+                  ? LocaleKeys.checkout_payment_checking.tr()
+                  : LocaleKeys.checkout_paid_pending.tr(),
               textAlign: TextAlign.center,
               style: AppTextStyles.cardSubtitle.copyWith(
                 color: AppColors.inkSecondary,
@@ -863,9 +865,9 @@ class _PayBar extends StatelessWidget {
             ),
             SizedBox(height: 10.rh),
             AppButton(
-              label: LocaleKeys.checkout_confirm_payment.tr(),
+              label: LocaleKeys.checkout_continue_payment.tr(),
               isLoading: vm.paying,
-              onPressed: vm.confirmPendingPayment,
+              onPressed: vm.openPaymentPage,
             ),
           ] else
             SwipeToPay(

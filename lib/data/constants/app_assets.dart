@@ -10,6 +10,11 @@ class AppAssets {
   static const String iconUser = '$_svg/icons/user.svg';
   static const String iconSearch = '$_svg/icons/search.svg';
 
+  // auth frame, taken from the HR app's sign-in page
+  static const String authLogin = '$_img/auth_login.png';
+  static const String authEye = '$_img/auth_eye.png';
+  static const String authEyeOff = '$_img/auth_eye_off.png';
+
   // doctors
   static const String iconFilter = '$_svg/icons/filter.svg';
   static const String iconGridView = '$_svg/icons/grid_view.svg';
@@ -38,7 +43,8 @@ class AppAssets {
   static const String iconNoAppointment = '$_svg/icons/no_appointment.svg';
   static const String iconNoDoctor = '$_svg/icons/no_doctor.svg';
   static const String imageBranchPlaceholder =
-      '$_svg/icons/branch_placeholder.svg';
+      '$_img/branch_placeholder.png';
+  static const String iconArrowNext = '$_svg/icons/arrow_next.svg';
   static const String imageDoctorPlaceholder = '$_img/doctor_placeholder.jpg';
   static const String imageHomeBanner = '$_img/home_banner.jpg';
 

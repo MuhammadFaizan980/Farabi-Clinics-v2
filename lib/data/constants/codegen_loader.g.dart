@@ -52,7 +52,8 @@ class CodegenLoader extends AssetLoader{
   },
   "auth": {
     "login_title": "مرحبًا بعودتك",
-    "login_subtitle": "سجّل الدخول إلى حسابك",
+    "login_subtitle": "سجّل الدخول إلى حسابك للمتابعة.",
+    "login_header_title": "سجّل الدخول\nإلى حسابك",
     "mobile_label": "رقم الجوال",
     "mobile_hint": "05XXXXXXXX",
     "password_label": "كلمة المرور",
@@ -85,6 +86,7 @@ class CodegenLoader extends AssetLoader{
     "logout_confirm_title": "تسجيل الخروج؟",
     "logout_confirm_body": "ستحتاج لتسجيل الدخول مرة أخرى لإدارة الحجوزات.",
     "phone_label": "رقم الهاتف",
+    "phone_hint": "أدخل رقم الهاتف",
     "password_create_hint": "أنشئ كلمة مرور",
     "create_account": "إنشاء حساب",
     "generic_error": "حدث خطأ ما. حاول مرة أخرى.",
@@ -133,13 +135,21 @@ class CodegenLoader extends AssetLoader{
     "video_consultation": "استشارة بالفيديو",
     "audio_consultation": "استشارة صوتية",
     "available_doctors": "الأطباء المتاحون",
-    "expert_title": "احصل على استشارة طبية متخصصة",
+    "expert_title": "احصل على استشارة\nطبية متخصصة",
     "expert_body": "يقدم أطباؤنا نصائح واستشارات طبية متخصصة.",
     "expert_link": "زيارة الاستشارة",
     "location_title": "المواعيد حسب الموقع",
     "doctors_available": "{} طبيب متاح"
   },
   "doctors": {
+    "years_experience": {
+      "zero": "{} سنة خبرة",
+      "one": "سنة خبرة واحدة",
+      "two": "سنتا خبرة",
+      "few": "{} سنوات خبرة",
+      "many": "{} سنة خبرة",
+      "other": "{} سنة خبرة"
+    },
     "video_consult": "استشارة فيديو",
     "audio_consult": "استشارة صوتية",
     "title": "الأطباء",
@@ -460,8 +470,8 @@ class CodegenLoader extends AssetLoader{
     "no_posts": "لا توجد مقالات بعد"
   },
   "offers": {
-    "title": "عروض مصممة خصيصاً لك.",
-    "subtitle": "اكتشف أحدث عروضنا وخصوماتنا في جميع التخصصات والفروع.",
+    "title": "العروض",
+    "subtitle": "ستظهر العروض والخصومات الجديدة هنا.\nتحقق مرة أخرى قريباً.",
     "no_offers": "لا توجد عروض حالياً"
   },
   "about_page": {
@@ -565,9 +575,14 @@ class CodegenLoader extends AssetLoader{
     "payable": "المبلغ المستحق",
     "methods": "طرق الدفع",
     "swipe": "اسحب للدفع ({})",
-    "paid_pending": "أكمل الدفع في المتصفح ثم أكد هنا",
-    "confirm_payment": "أكملت الدفع",
-    "payment_not_confirmed": "تعذر تأكيد الدفع حالياً. يرجى المحاولة بعد قليل."
+    "paid_pending": "لم تكتمل عملية الدفع بعد",
+    "payment_not_confirmed": "تعذر تأكيد الدفع حالياً. يرجى المحاولة بعد قليل.",
+    "payment_open_failed": "تعذر فتح صفحة الدفع. حاول مرة أخرى.",
+    "payment_title": "الدفع",
+    "continue_payment": "متابعة الدفع",
+    "payment_checking": "جارٍ التحقق من عملية الدفع…",
+    "payment_failed": "تعذر إتمام الدفع، ولم يتم حجز أي موعد. حاول مرة أخرى.",
+    "payment_incomplete": "لم تكتمل عملية الدفع. يمكنك متابعتها من الأسفل."
   }
 };
 static const Map<String,dynamic> _en_US = {
@@ -608,7 +623,8 @@ static const Map<String,dynamic> _en_US = {
   },
   "auth": {
     "login_title": "Welcome Back",
-    "login_subtitle": "Sign in to your account",
+    "login_subtitle": "Login to your account to continue.",
+    "login_header_title": "Sign in to your\nAccount",
     "mobile_label": "Mobile number",
     "mobile_hint": "05XXXXXXXX",
     "password_label": "Password",
@@ -641,6 +657,7 @@ static const Map<String,dynamic> _en_US = {
     "logout_confirm_title": "Log out?",
     "logout_confirm_body": "You'll need to sign in again to manage bookings.",
     "phone_label": "Phone Number",
+    "phone_hint": "Enter phone number",
     "password_create_hint": "Create a password",
     "create_account": "Create Account",
     "generic_error": "Something went wrong. Please try again.",
@@ -689,7 +706,7 @@ static const Map<String,dynamic> _en_US = {
     "video_consultation": "Video Consultation",
     "audio_consultation": "Audio Consultation",
     "available_doctors": "Available Doctors",
-    "expert_title": "Get Expert Medical Consultation",
+    "expert_title": "Get Expert Medical\nConsultation",
     "expert_body": "Our doctor provide expert medical advice & consultation.",
     "expert_link": "Visit Consultation",
     "location_title": "Location Base Appointment",
@@ -697,6 +714,14 @@ static const Map<String,dynamic> _en_US = {
   },
   "doctors": {
     "video_consult": "Video Consult",
+    "years_experience": {
+      "zero": "{} Years Experience",
+      "one": "{} Year Experience",
+      "two": "{} Years Experience",
+      "few": "{} Years Experience",
+      "many": "{} Years Experience",
+      "other": "{} Years Experience"
+    },
     "audio_consult": "Audio Consult",
     "title": "Doctors",
     "search_hint": "Search by doctor name",
@@ -1016,8 +1041,8 @@ static const Map<String,dynamic> _en_US = {
     "no_posts": "No articles yet"
   },
   "offers": {
-    "title": "Offers made just for you.",
-    "subtitle": "Discover our latest deals and discounts across all specialties and branches.",
+    "title": "Offers",
+    "subtitle": "New offers and discounts will appear here.\ncheck back soon.",
     "no_offers": "No offers right now"
   },
   "about_page": {
@@ -1121,9 +1146,14 @@ static const Map<String,dynamic> _en_US = {
     "payable": "To pay",
     "methods": "Payment Methods",
     "swipe": "Swipe to Pay ({})",
-    "paid_pending": "Finish the payment in the browser, then confirm here",
-    "confirm_payment": "I've completed the payment",
-    "payment_not_confirmed": "We could not confirm the payment yet. Please try again in a moment."
+    "paid_pending": "Your payment is not finished yet",
+    "payment_not_confirmed": "We could not confirm the payment yet. Please try again in a moment.",
+    "payment_open_failed": "We couldn't open the payment page. Please try again.",
+    "payment_title": "Payment",
+    "continue_payment": "Continue payment",
+    "payment_checking": "Checking your payment…",
+    "payment_failed": "Your payment could not be completed, so no appointment was booked. Please try again.",
+    "payment_incomplete": "The payment was not completed. You can continue it below."
   }
 };
 static const Map<String, Map<String,dynamic>> mapLocales = {"ar_SA": _ar_SA, "en_US": _en_US};

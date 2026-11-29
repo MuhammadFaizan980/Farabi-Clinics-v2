@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'app_local_data.dart';
 import 'constants/app_constants.dart';
 import 'models/auth/patient_data_model.dart';
@@ -5,7 +7,10 @@ import 'models/auth/patient_data_model.dart';
 /// the live request context: token, language and country. the api client reads
 /// this on every call, so it has to be populated before any screen can fire a
 /// request.
-class AuthSession {
+///
+/// it notifies when the sign-in state or the patient changes: a screen that is
+/// already alive (a shell tab under the sign-in page) has to redraw itself.
+class AuthSession extends ChangeNotifier {
   AuthSession(this._localData);
 
   final AppLocalData _localData;
@@ -32,10 +37,14 @@ class AuthSession {
 
   Future<void> setToken(String token) async {
     _token = token;
+    notifyListeners();
     await _localData.writeToken(token);
   }
 
-  void setPatient(PatientDataModel? patient) => _patient = patient;
+  void setPatient(PatientDataModel? patient) {
+    _patient = patient;
+    notifyListeners();
+  }
 
   Future<void> setLanguageCode(String code) async {
     _languageCode = code;
@@ -51,6 +60,7 @@ class AuthSession {
   Future<void> clear() async {
     _token = null;
     _patient = null;
+    notifyListeners();
     await _localData.clearToken();
   }
 }

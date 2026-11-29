@@ -14,6 +14,8 @@ class BranchDetailVm extends AppBaseVm {
   /// the arrows on the page can step through them
   List<BranchDataModel> _siblings = const [];
 
+  int? _selectedServiceId;
+
   /// each service section asks for its doctors only when it is first built, so
   /// a branch with 30 services does not fire 30 requests up front
   final Map<int, Future<List<DoctorDataModel>>> _doctorsByService = {};
@@ -63,6 +65,13 @@ class BranchDetailVm extends AppBaseVm {
 
   Future<void> refresh() => load();
 
+  /// the tapped tile of the "Choose Speciality" rail
+  void selectService(int serviceId) {
+    if (selectedService?.id == serviceId) return;
+    _selectedServiceId = serviceId;
+    notifyListeners();
+  }
+
   /// doctors who offer [serviceId] at this branch
   Future<List<DoctorDataModel>> doctorsFor(int serviceId) =>
       _doctorsByService.putIfAbsent(serviceId, () async {
@@ -76,6 +85,16 @@ class BranchDetailVm extends AppBaseVm {
   /// getters/setters below this line...
 
   BranchDataModel? get branch => _branch;
+
+  /// the tapped service while this branch offers it, else the branch's first,
+  /// so a tile is always selected, as in the frame
+  ServiceDataModel? get selectedService {
+    final services = _branch?.services ?? const <ServiceDataModel>[];
+    for (final service in services) {
+      if (service.id == _selectedServiceId) return service;
+    }
+    return services.isEmpty ? null : services.first;
+  }
 
   bool get canStep => _siblings.length > 1;
 

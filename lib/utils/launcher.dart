@@ -9,11 +9,15 @@ Future<void> dial(String phone) async {
   if (await canLaunchUrl(uri)) await launchUrl(uri);
 }
 
-/// opens a web address (a job-description file, for instance) outside the app
-Future<void> openUrl(String url) async {
+/// opens a web address (a payment page, a job-description file) outside the
+/// app and says whether it opened. it launches directly: canLaunchUrl answers
+/// false on Android 11+ for anything the manifest does not declare.
+Future<bool> openUrl(String url) async {
   final uri = Uri.tryParse(url);
-  if (uri == null) return;
-  if (await canLaunchUrl(uri)) {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (uri == null || !uri.hasScheme) return false;
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
   }
 }

@@ -38,6 +38,7 @@ abstract class  LocaleKeys {
   static const errors = 'errors';
   static const auth_login_title = 'auth.login_title';
   static const auth_login_subtitle = 'auth.login_subtitle';
+  static const auth_login_header_title = 'auth.login_header_title';
   static const auth_mobile_label = 'auth.mobile_label';
   static const auth_mobile_hint = 'auth.mobile_hint';
   static const auth_password_label = 'auth.password_label';
@@ -70,6 +71,7 @@ abstract class  LocaleKeys {
   static const auth_logout_confirm_title = 'auth.logout_confirm_title';
   static const auth_logout_confirm_body = 'auth.logout_confirm_body';
   static const auth_phone_label = 'auth.phone_label';
+  static const auth_phone_hint = 'auth.phone_hint';
   static const auth_password_create_hint = 'auth.password_create_hint';
   static const auth_create_account = 'auth.create_account';
   static const auth_generic_error = 'auth.generic_error';
@@ -120,6 +122,7 @@ abstract class  LocaleKeys {
   static const home_location_title = 'home.location_title';
   static const home_doctors_available = 'home.doctors_available';
   static const home = 'home';
+  static const doctors_years_experience = 'doctors.years_experience';
   static const doctors_video_consult = 'doctors.video_consult';
   static const doctors_audio_consult = 'doctors.audio_consult';
   static const doctors_title = 'doctors.title';
@@ -526,8 +529,13 @@ abstract class  LocaleKeys {
   static const checkout_methods = 'checkout.methods';
   static const checkout_swipe = 'checkout.swipe';
   static const checkout_paid_pending = 'checkout.paid_pending';
-  static const checkout_confirm_payment = 'checkout.confirm_payment';
   static const checkout_payment_not_confirmed = 'checkout.payment_not_confirmed';
+  static const checkout_payment_open_failed = 'checkout.payment_open_failed';
+  static const checkout_payment_title = 'checkout.payment_title';
+  static const checkout_continue_payment = 'checkout.continue_payment';
+  static const checkout_payment_checking = 'checkout.payment_checking';
+  static const checkout_payment_failed = 'checkout.payment_failed';
+  static const checkout_payment_incomplete = 'checkout.payment_incomplete';
   static const checkout = 'checkout';
 
 }

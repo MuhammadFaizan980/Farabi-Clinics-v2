@@ -36,7 +36,8 @@
   },
   "auth": {
     "login_title": "مرحبًا بعودتك",
-    "login_subtitle": "سجّل الدخول إلى حسابك",
+    "login_subtitle": "سجّل الدخول إلى حسابك للمتابعة.",
+    "login_header_title": "سجّل الدخول\nإلى حسابك",
     "mobile_label": "رقم الجوال",
     "mobile_hint": "05XXXXXXXX",
     "password_label": "كلمة المرور",
@@ -69,6 +70,7 @@
     "logout_confirm_title": "تسجيل الخروج؟",
     "logout_confirm_body": "ستحتاج لتسجيل الدخول مرة أخرى لإدارة الحجوزات.",
     "phone_label": "رقم الهاتف",
+    "phone_hint": "أدخل رقم الهاتف",
     "password_create_hint": "أنشئ كلمة مرور",
     "create_account": "إنشاء حساب",
     "generic_error": "حدث خطأ ما. حاول مرة أخرى.",
@@ -117,13 +119,21 @@
     "video_consultation": "استشارة بالفيديو",
     "audio_consultation": "استشارة صوتية",
     "available_doctors": "الأطباء المتاحون",
-    "expert_title": "احصل على استشارة طبية متخصصة",
+    "expert_title": "احصل على استشارة\nطبية متخصصة",
     "expert_body": "يقدم أطباؤنا نصائح واستشارات طبية متخصصة.",
     "expert_link": "زيارة الاستشارة",
     "location_title": "المواعيد حسب الموقع",
     "doctors_available": "{} طبيب متاح"
   },
   "doctors": {
+    "years_experience": {
+      "zero": "{} سنة خبرة",
+      "one": "سنة خبرة واحدة",
+      "two": "سنتا خبرة",
+      "few": "{} سنوات خبرة",
+      "many": "{} سنة خبرة",
+      "other": "{} سنة خبرة"
+    },
     "video_consult": "استشارة فيديو",
     "audio_consult": "استشارة صوتية",
     "title": "الأطباء",
@@ -444,8 +454,8 @@
     "no_posts": "لا توجد مقالات بعد"
   },
   "offers": {
-    "title": "عروض مصممة خصيصاً لك.",
-    "subtitle": "اكتشف أحدث عروضنا وخصوماتنا في جميع التخصصات والفروع.",
+    "title": "العروض",
+    "subtitle": "ستظهر العروض والخصومات الجديدة هنا.\nتحقق مرة أخرى قريباً.",
     "no_offers": "لا توجد عروض حالياً"
   },
   "about_page": {
@@ -549,8 +559,13 @@
     "payable": "المبلغ المستحق",
     "methods": "طرق الدفع",
     "swipe": "اسحب للدفع ({})",
-    "paid_pending": "أكمل الدفع في المتصفح ثم أكد هنا",
-    "confirm_payment": "أكملت الدفع",
-    "payment_not_confirmed": "تعذر تأكيد الدفع حالياً. يرجى المحاولة بعد قليل."
+    "paid_pending": "لم تكتمل عملية الدفع بعد",
+    "payment_not_confirmed": "تعذر تأكيد الدفع حالياً. يرجى المحاولة بعد قليل.",
+    "payment_open_failed": "تعذر فتح صفحة الدفع. حاول مرة أخرى.",
+    "payment_title": "الدفع",
+    "continue_payment": "متابعة الدفع",
+    "payment_checking": "جارٍ التحقق من عملية الدفع…",
+    "payment_failed": "تعذر إتمام الدفع، ولم يتم حجز أي موعد. حاول مرة أخرى.",
+    "payment_incomplete": "لم تكتمل عملية الدفع. يمكنك متابعتها من الأسفل."
   }
 }

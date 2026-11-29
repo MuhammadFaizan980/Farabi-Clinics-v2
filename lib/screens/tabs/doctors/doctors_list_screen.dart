@@ -214,7 +214,7 @@ class _Body extends StatelessWidget {
       child: ListView.separated(
         padding: EdgeInsetsDirectional.fromSTEB(24.rw, 12.rh, 24.rw, 120.rh),
         itemCount: vm.doctors.length + 1,
-        separatorBuilder: (_, __) => SizedBox(height: 16.rh),
+        separatorBuilder: (_, __) => SizedBox(height: 6.rh),
         itemBuilder: (context, index) {
           if (index == vm.doctors.length) return _Footer(vm: vm);
           final doctor = vm.doctors[index];
